@@ -1,5 +1,3 @@
-import FamilyControls
-import ManagedSettings
 import PLContent
 import PLDesign
 import PLProtection
@@ -89,15 +87,6 @@ struct MomentView: View {
     private var arrival: some View {
         VStack(spacing: PLSpacing.xl) {
             Spacer(minLength: PLSpacing.xxl)
-            if let token = applicationToken {
-                Label(token)
-                    .font(.plHeadline)
-                    .labelStyle(.titleAndIcon)
-                    .padding(.horizontal, PLSpacing.m)
-                    .padding(.vertical, PLSpacing.xs)
-                    .background(Capsule().fill(Color.plSurface))
-                    .overlay(Capsule().strokeBorder(Color.plLine, lineWidth: 1))
-            }
             ThresholdWindow(width: 172, light: light, presence: .breathing)
             VStack(spacing: PLSpacing.s) {
                 Text(request.trigger == .shield ? "You chose to pause here." as LocalizedStringKey : "Take a breath.")
@@ -124,13 +113,6 @@ struct MomentView: View {
         }
         .padding(.horizontal, PLSpacing.page)
         .padding(.bottom, PLSpacing.l)
-    }
-
-    private var applicationToken: ApplicationToken? {
-        guard let shield = request.shieldRequest, shield.subject == .application, let data = shield.tokenData else {
-            return nil
-        }
-        return try? JSONDecoder().decode(ApplicationToken.self, from: data)
     }
 
     // MARK: - Optional check-in

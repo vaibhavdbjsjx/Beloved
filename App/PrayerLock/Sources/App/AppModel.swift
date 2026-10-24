@@ -1,4 +1,3 @@
-@preconcurrency import FamilyControls
 import Foundation
 import Observation
 import PLBrand
@@ -97,7 +96,6 @@ final class AppModel {
 
     private let log = Log.logger(.app)
     /// Keeps the iOS 26.5+ token-expiry observation alive.
-    @ObservationIgnored private var tokenExpiryObservation: Any?
 
     init(env: AppEnvironment) {
         self.env = env
@@ -120,11 +118,6 @@ final class AppModel {
         }
         refreshProtectionStatus()
         startCloudSync()
-        if #available(iOS 26.5, *) {
-            tokenExpiryObservation = ScreenTimePlatform.observeTokenExpiry { [weak self] in
-                await self?.handleTokenExpiry()
-            }
-        }
     }
 
     /// Whether this build includes the pause-before-apps feature.
@@ -567,13 +560,6 @@ final class AppModel {
         refreshProtectionStatus()
     }
 
-    @discardableResult
-    func updateSelection(_ selection: FamilyActivitySelection) -> [SelectionLimits.Issue] {
-        let issues = env.protection.updateSelection(selection)
-        refreshProtectionStatus()
-        return issues
-    }
-
     func setProtectionEnabled(_ enabled: Bool) {
         do {
             try env.protection.setEnabled(enabled)
@@ -630,14 +616,6 @@ final class AppModel {
         let sessions = (try? await env.sessions.allSessions()) ?? []
         habitSummary = HabitCalculator(calendar: env.calendar).summary(for: sessions, now: .now)
         recentSessions = Array(sessions.sorted { $0.endedAt > $1.endedAt }.prefix(20))
-    }
-
-    /// iOS reports Screen Time authorization asynchronously after launch, and the user
-    /// can revoke it in Settings at any time — keep the UI in sync.
-    func observeScreenTimeAuthorization() async {
-        for await _ in AuthorizationCenter.shared.$authorizationStatus.values {
-            refreshProtectionStatus()
-        }
     }
 
     func observeSubscription() async {

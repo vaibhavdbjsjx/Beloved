@@ -33,7 +33,6 @@ struct PrayerLockApp: App {
                 RootView()
                     .environment(model)
                     .task { await model.observeSubscription() }
-                    .task { await model.observeScreenTimeAuthorization() }
                     .onChange(of: scenePhase, initial: true) { _, phase in
                         if phase == .active {
                             Task { await model.handleBecameActive() }
