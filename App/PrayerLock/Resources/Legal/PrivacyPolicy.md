@@ -11,7 +11,7 @@ Beloved is a daily companion for prayer, mantras, duas and scripture in Christia
 - Everything Beloved stores (your prayers, prayer journal, reflections, check-ins, reading progress, and prayer-time location) stays strictly on your iPhone and is never linked or uploaded to an account server.
 - The only network services: (1) Sign in with Apple, if you choose it; (2) iCloud sync with your own Apple ID, if on; (3) when you write to the AI Companion (free users up to 10 messages a day, Premium up to 100), your messages are processed through Beloved's server and Google Gemini; (4) in-app purchases processed directly by Apple StoreKit.
 - Beloved contains no analytics, advertising, or tracking SDKs.
-- You can delete your account and all data at any time in Settings/Profile → Delete Account or Delete all my data.
+- You can delete your account and all data at any time in the You tab → Delete Account or Delete all my data.
 
 ## What Beloved stores on your iPhone
 
@@ -27,7 +27,7 @@ Beloved is a daily companion for prayer, mantras, duas and scripture in Christia
 
 **Prayer times and Qibla.** If you choose "Use my location", iOS asks your permission and Beloved reads your approximate location once, rounds it to about a kilometre and keeps it on your iPhone to calculate prayer times and the Qibla direction. To show your town's name, the rounded location is looked up with Apple's geocoding service. Beloved never sends your location to its own server or to anyone else. The compass heading used by the Qibla screen is read only while that screen is open and is not stored.
 
-**Daily check-ins.** If you choose a mood, it is used to pick fitting words for that day's moments. It is saved only if "Remember daily check-ins" is turned on in Settings; otherwise it is discarded at the end of the day.
+**Daily check-ins.** If you choose a mood, it is used to pick fitting words for that day's moments. It is saved only if "Remember daily check-ins" is turned on in the You tab; otherwise it is discarded at the end of the day.
 
 **Your prayer history.** For each completed moment: when it started and ended, which piece of content was shown, its themes, and the check-in mood (only if you chose to remember check-ins). This powers the Journey screen.
 
@@ -58,8 +58,8 @@ If you have turned on "Share With App Developers" in your iPhone's analytics set
 
 Your data stays on your iPhone until you delete it.
 
-- **Delete Account** (Settings → Account/Profile → Delete Account) permanently revokes authorization where supported, wipes account credentials and session tokens from your iPhone's secure Keychain, and deletes your local profile photo.
-- **Delete all my data** (Settings in Beloved) permanently removes your profile, check-ins, companion conversations, prayer journal, reading-plan progress, saved prayer-time location and settings, scheduled reminders and greetings, and prayer history, deletes account credentials, and returns the app to its first-launch state.
+- **Delete Account** (You tab → Delete Account) permanently revokes authorization where supported, wipes account credentials and session tokens from your iPhone's secure Keychain, and deletes your local profile photo.
+- **Delete all my data** (You tab in Beloved) permanently removes your profile, check-ins, companion conversations, prayer journal, reading-plan progress, saved prayer-time location and settings, scheduled reminders and greetings, and prayer history, deletes account credentials, and returns the app to its first-launch state.
 - **Deleting the app** removes everything the app stored on your iPhone.
 - **Subscriptions:** Deleting your account or the app does not automatically cancel an active Apple App Store subscription; auto-renewable subscriptions must be managed and cancelled directly in your iPhone's Apple ID Subscriptions settings.
 
