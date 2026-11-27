@@ -556,7 +556,7 @@ def home(config, ios):
     "Your practice, journal and history are stored on your iPhone, and in your own iCloud if sync is on",
     "No analytics, advertising or tracking code",
     "Companion questions are sent to Beloved's server and Google Gemini only when you ask one",
-    "Delete everything at any time in Settings → Delete all my data",
+    "Delete everything at any time in the You tab → Delete all my data",
 ])}</div>
 </div>
 </div></section>
@@ -581,7 +581,7 @@ FAQ = [
     ("Does Beloved use my location?",
      "<p>Only if you choose &ldquo;Use my location&rdquo; for prayer times and Qibla. Your approximate location is rounded and kept on your iPhone, and is never sent to Beloved's server.</p>"),
     ("Why does Beloved ask for notifications?",
-     "<p>Only for things you turn on: a daily verse, prayer-time reminders and festival greetings. You can change this any time in Settings.</p>"),
+     "<p>Only for things you turn on: a daily verse, prayer-time reminders and festival greetings. You can change this any time in the You tab.</p>"),
     ("Do I need an account?",
      "<p>No. Sign in with Apple is optional and only shows your name and photo in the app. If iCloud sync is on, a copy of your choices and journal is kept in your own private iCloud so it returns on a new iPhone.</p>"),
     ("Is my data sent to a server?",
@@ -589,7 +589,7 @@ FAQ = [
     ("Does Beloved cost anything?",
      "<p>Core features are free. Beloved Premium is an optional auto-renewing subscription that adds 100 companion questions a day, every long stotra, the guided Rosary, all reading plans and an unlimited journal. Prices and the free trial are shown in the app and on the App Store. Manage or cancel in Settings → Apple ID → Subscriptions.</p>"),
     ("How do I delete my data?",
-     "<p>Open Beloved → Settings → Delete all my data. This removes your profile, check-ins, journal and history from your iPhone and your iCloud copy. Deleting the app also removes its data.</p>"),
+     "<p>Open Beloved → You → Delete all my data. This removes your profile, check-ins, journal and history from your iPhone and your iCloud copy. Deleting the app also removes its data.</p>"),
     ("Is Beloved affiliated with a particular religion?",
      "<p>No. Beloved is an independent app, not affiliated with or endorsed by any religious organisation, and nothing in it is religious instruction. It does not replace your priest, pastor, imam, pandit, teacher, therapist or doctor.</p>"),
     ("Which traditions does Beloved support?",
@@ -625,15 +625,15 @@ def support(config, ios):
 <li>If location is off, turn it on for {BRAND} in Settings → Privacy &amp; Security → Location Services.</li>
 </ul></div>
 <div class="panel"><h2>Notifications</h2><ul>
-<li>Daily verse, prayer reminders and festival greetings are optional. Turn them on in {BRAND} → Settings.</li>
+<li>Daily verse, prayer reminders and festival greetings are optional. Turn them on in {BRAND} → You.</li>
 <li>If they are blocked, allow notifications for {BRAND} in the iPhone Settings app.</li>
 </ul></div>
 <div class="panel"><h2>Subscriptions</h2><ul>
 <li>Manage or cancel Beloved Premium in Settings → Apple ID → Subscriptions.</li>
-<li>Already subscribed on another device? Use Restore purchases in {BRAND} → Settings.</li>
+<li>Already subscribed on another device? Use Restore purchases in {BRAND} → You.</li>
 </ul></div>
 <div class="panel"><h2>Starting over</h2><ul>
-<li>Settings → Delete all my data removes everything {BRAND} stored and shows setup again.</li>
+<li>{BRAND} → You → Delete all my data removes everything {BRAND} stored and shows setup again.</li>
 <li>More answers are in the <a href="faq.html">FAQ</a>.</li>
 </ul></div>
 </div>
@@ -642,7 +642,7 @@ def support(config, ios):
 <p>E-mail {contact}. To help us fix a problem quickly, please include:</p>
 <ul class="prose">
 <li>your iPhone model and iOS version (Settings → General → About);</li>
-<li>the {BRAND} version (in {BRAND} → Settings → About);</li>
+<li>the {BRAND} version (in {BRAND} → You → About);</li>
 <li>what you did, what you expected, and what happened instead.</li>
 </ul>
 <p class="muted">Never send your passcode or Apple Account password — we will never ask for them. Please leave out prayer content or anything else you'd rather keep private.</p>
