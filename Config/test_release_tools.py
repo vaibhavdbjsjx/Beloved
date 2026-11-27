@@ -89,34 +89,6 @@ class RegisterTests(unittest.TestCase):
             self.assertIn("**BLOCKED**", row)
 
 
-class PrivacyBoundaryTests(unittest.TestCase):
-    """Personal data stays in the app (DECISIONS D41): the Screen Time extensions, the
-    protection module (whose state lives in the shared App Group) and the shield/notification
-    copy must never touch the user's intentions, moods or name."""
-
-    # The user's own data (not, e.g., AppBrand.displayName or an app's localizedDisplayName).
-    PERSONAL = re.compile(r"\bintentions\b|profile\.displayName|\btodayMood\b|\bcheckIn\b|\bmood\b")
-
-    def swift_sources(self, *roots):
-        for root in roots:
-            for folder, _, files in os.walk(os.path.join(ROOT, root)):
-                for name in files:
-                    if name.endswith(".swift"):
-                        yield os.path.join(folder, name)
-
-    def test_extensions_and_shared_state_never_reference_personal_fields(self):
-        offenders = []
-        for path in self.swift_sources("Extensions", "Packages/PrayerLockKit/Sources/PLProtection"):
-            text = open(path, encoding="utf-8").read()
-            offenders += [f"{os.path.relpath(path, ROOT)}: {m.group(0)}" for m in self.PERSONAL.finditer(text)]
-        self.assertEqual(offenders, [])
-
-    def test_shield_and_notification_copy_uses_no_personal_fields(self):
-        text = open(os.path.join(ROOT, "App/PrayerLock/Sources/Support/DisplayStrings.swift"), encoding="utf-8").read()
-        factory = text[text.index("enum ShieldCopyFactory"):]
-        self.assertIsNone(self.PERSONAL.search(factory), "ShieldCopyFactory must not use personal data")
-
-
 class ReleaseGateTests(unittest.TestCase):
     def run_gate(self, **settings):
         env = {"PATH": os.environ["PATH"], "SRCROOT": ROOT, **settings}

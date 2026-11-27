@@ -173,6 +173,7 @@ public actor StandardAuthenticationService: AuthenticationService {
     }
 }
 
+#if DEBUG
 /// Fully controllable mock for unit tests and SwiftUI previews.
 public actor MockAuthenticationService: AuthenticationService {
     public var stubbedSession: AuthSession?
@@ -245,3 +246,4 @@ public actor MockAuthenticationService: AuthenticationService {
         return session.user
     }
 }
+#endif

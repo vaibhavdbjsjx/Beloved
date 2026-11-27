@@ -110,7 +110,7 @@ private func details(expires: TimeInterval?, grace: TimeInterval? = nil, trial: 
         let bundled = try MonetizationConfiguration.bundled()
         #expect(bundled.isPremium(.assistant))
         #expect(bundled.isPremium(.fullLibrary))
-        #expect(bundled.isPremium(.extendedInsights))
+        #expect(bundled.isPremium(.journal))
     }
 }
 

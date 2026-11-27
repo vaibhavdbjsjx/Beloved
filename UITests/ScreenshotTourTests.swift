@@ -48,7 +48,6 @@ final class ScreenshotTourTests: XCTestCase {
         tap(app.buttons["onboarding.continue"]); sleep(1); shot("tradition")
         tap(app.buttons["onboarding.continue"]); wait(app.textFields.firstMatch); shot("personalize")
         tap(app.buttons["onboarding.continue"]); wait(app.buttons["onboarding.privacyPolicy"]); shot("privacy")
-        tap(app.buttons["onboarding.continue"]); sleep(1); shot("protection-setup")
         tap(app.buttons["onboarding.continue"]); wait(app.buttons["onboarding.notificationsLater"]); shot("notifications")
         tap(app.buttons["onboarding.notificationsLater"]); wait(app.buttons["onboarding.finish"]); shot("summary")
         tap(app.buttons["onboarding.finish"])
@@ -89,7 +88,7 @@ final class ScreenshotTourTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap(); sleep(1)
 
         // Tabs
-        tap(app.tabBars.buttons["You"]); tap(app.buttons["you.protection"]); sleep(1); shot("protection"); app.navigationBars.buttons.firstMatch.tap()
+        tap(app.tabBars.buttons["You"]); 
         tap(app.tabBars.buttons["Today"]); tap(app.buttons["today.journey"]); sleep(1); shot("journey")
         app.swipeUp(); shot("journey-scrolled")
         let past = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "ago")).firstMatch

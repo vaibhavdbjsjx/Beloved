@@ -7,7 +7,6 @@ import PLCore
 import PLFaith
 import PLHabits
 import PLMonetization
-import PLProtection
 import PLScripture
 
 /// Composition root: the only place that knows concrete implementations.
@@ -26,8 +25,6 @@ final class AppEnvironment {
     let devotionalAssociations: DevotionalAssociations
     let profileStore: ProfileStore
     let sessions: any SessionRepository
-    let protectionState: ProtectionStateStore
-    let protection: ScreenTimeProtectionController
     let monetization: MonetizationConfiguration
     let purchases: any PurchaseService
     let notifications: NotificationService
@@ -47,49 +44,48 @@ final class AppEnvironment {
 
     private init(
         configuration: AppConfiguration,
-        locations: StorageLocations,
-        protectionState: ProtectionStateStore
+        locations: StorageLocations
     ) throws {
         self.configuration = configuration
         calendar = .autoupdatingCurrent
-        let secureStorage: any SecureStorage = ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting)
-            ? InMemorySecureStorage()
-            : KeychainSecureStorage(service: configuration.appGroupIdentifier ?? "com.beloved.auth")
+        var secureStorage: any SecureStorage = KeychainSecureStorage(service: configuration.appGroupIdentifier ?? "com.beloved.auth")
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting) { secureStorage = InMemorySecureStorage() }
+#endif
         sessionStore = AccountSessionStore(storage: secureStorage)
         authentication = NativeAuthenticationService(sessionStore: sessionStore, configuration: configuration)
         registry = try FaithRegistry.bundled()
         catalog = try ContentCatalog.bundled()
-        contentPolicy = configuration.isDevelopment ? .development : .release
+        contentPolicy = BuildFlags.isDevelopment && configuration.isDevelopment ? .development : .release
         selector = ContentSelector(catalog: catalog, registry: registry, policy: contentPolicy)
         scripture = try ScriptureLibrary()
-        scripturePolicy = configuration.isDevelopment ? .development : .release
+        scripturePolicy = BuildFlags.isDevelopment && configuration.isDevelopment ? .development : .release
         religiousCalendar = try ReligiousCalendar.bundled()
         devotionalAssociations = try DevotionalAssociations.bundled()
         profileStore = ProfileStore(fileURL: locations.privateFile("profile.json"))
         journalURL = locations.privateFile("prayer-journal.json")
+        var defaultsForPreferences = UserDefaults.standard
+#if DEBUG
         if ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting) {
             let store = ProcessInfo.processInfo.environment[LaunchArgument.uiTestStoreKey]
             let suite = "beloved.uitest.\(store ?? "fresh")"
             let defaults = UserDefaults(suiteName: suite) ?? .standard
             if store == nil { defaults.removePersistentDomain(forName: suite) }
-            preferences = defaults
-        } else {
-            preferences = .standard
+            defaultsForPreferences = defaults
         }
+#endif
+        preferences = defaultsForPreferences
         sessions = FileSessionRepository(fileURL: locations.privateFile("sessions.json"))
-        self.protectionState = protectionState
-        protection = ScreenTimeProtectionController(
-            platform: ScreenTimePlatform(appGroupIdentifier: configuration.appGroupIdentifier),
-            state: protectionState
-        )
         monetization = try MonetizationConfiguration.bundled()
-        if ProcessInfo.processInfo.arguments.contains(LaunchArgument.previewPaywall) && configuration.isDevelopment {
-            purchases = PreviewPurchaseService()
-        } else if monetization.isPaywallEnabled {
-            purchases = StoreKitPurchaseService(configuration: monetization, subscriptionGroupID: configuration.subscriptionGroupID)
-        } else {
-            purchases = UnavailablePurchaseService()
+        var purchaseService: any PurchaseService = monetization.isPaywallEnabled
+            ? StoreKitPurchaseService(configuration: monetization, subscriptionGroupID: configuration.subscriptionGroupID)
+            : UnavailablePurchaseService()
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(LaunchArgument.previewPaywall) {
+            purchaseService = PreviewPurchaseService()
         }
+#endif
+        purchases = purchaseService
         notifications = NotificationService()
         notifications.activate()
         assistant = AssistantPipeline(
@@ -127,23 +123,26 @@ final class AppEnvironment {
 
     static func live() throws -> AppEnvironment {
         let configuration = AppConfiguration.fromBundle()
+#if DEBUG
         if ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting) {
             // Isolated, throwaway storage so UI tests never touch real user data.
             return try AppEnvironment(
                 configuration: configuration,
-                locations: .temporary(named: ProcessInfo.processInfo.environment[LaunchArgument.uiTestStoreKey]),
-                protectionState: ProtectionStateStore(store: InMemoryKeyValueStore())
+                locations: .temporary(named: ProcessInfo.processInfo.environment[LaunchArgument.uiTestStoreKey])
             )
         }
+#endif
         return try AppEnvironment(
             configuration: configuration,
-            locations: StorageLocations.standard(appGroupIdentifier: configuration.appGroupIdentifier),
-            protectionState: .shared(appGroupIdentifier: configuration.appGroupIdentifier)
+            locations: StorageLocations.standard(appGroupIdentifier: configuration.appGroupIdentifier)
         )
     }
 }
 
+#if DEBUG
 enum LaunchArgument {
+    /// UI tests only: opens Premium screens without a sandbox purchase.
+    static let unlockPremium = "-PLUnlockPremium"
     static let uiTesting = "-PLUITesting"
     /// UI tests only: environment key naming a temporary store that survives relaunches.
     static let uiTestStoreKey = "PL_UI_TEST_STORE"
@@ -154,6 +153,7 @@ enum LaunchArgument {
     /// App Store Connect review screenshots) instead of asking the App Store.
     static let previewPaywall = "-PLPreviewPaywall"
 }
+#endif
 
 /// Product name in one place. The home-screen name comes from
 /// `INFOPLIST_KEY_CFBundleDisplayName`; keep the two in sync. The App Store name is set

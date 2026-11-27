@@ -10,15 +10,14 @@ Beloved is licensed to you through Apple's App Store under Apple's Licensed Appl
 
 ## What Beloved does
 
-Beloved uses Apple's Screen Time features, with your permission, to place a pause in front of the apps, categories and websites you choose, and offers a short moment of prayer, scripture, a mantra, a dua or a reflection before you continue.
+Beloved is a daily companion for prayer and devotion. It offers prayers, mantras, duas, scripture, prayer times, festival guides and an AI companion for Christian, Muslim and Hindu traditions.
 
-- Beloved can only do what iOS allows. It can't block phone calls, silence other apps' notifications or turn on Focus.
-- You stay in control. You can turn protection off in the app, or remove Beloved's Screen Time access in the Settings app, at any time.
-- Beloved is a tool for intention. It isn't a parental-control service, and it isn't designed to supervise another person's device.
+- Replies from the AI companion are written by AI, are labelled as such, and may be imperfect. Nothing sacred is written by AI.
+- Prayer times and the Qibla direction are calculated on your iPhone and are a guide, not a ruling.
 
-## No account, no purchases
+## Accounts and purchases
 
-Beloved has no account and no sign-in. This version has no in-app purchases or subscriptions. If that ever changes, the App Store listing and these terms will say so before anything is charged.
+You don't need an account. Sign in with Apple is optional. Beloved Premium is an optional auto-renewing subscription sold through the App Store; payment is charged to your Apple ID and renews automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in Settings → Apple ID → Subscriptions.
 
 ## Religious content
 
@@ -33,12 +32,12 @@ Beloved does not provide medical, mental-health or other professional advice. If
 ## Your responsibilities
 
 - Use Beloved only on a device you own or are allowed to configure.
-- Keep your device passcode private. Beloved never asks for it, and iOS confirms Screen Time access itself.
-- Beloved depends on iOS. If iOS, Screen Time or your device settings change, pauses may stop working until you set them up again.
+- Keep your device passcode and Apple Account password private. Beloved never asks for them.
+- Beloved depends on iOS. If iOS or your device settings change, some features may stop working until you update the app or your settings.
 
 ## Your data
 
-Beloved keeps your data on your iPhone. Our Privacy Policy explains exactly what is stored and how to delete it.
+Beloved keeps your prayers, journal and history on your iPhone. Our Privacy Policy explains exactly what is stored, what is sent when you use the companion, and how to delete it.
 
 ## Intellectual property
 

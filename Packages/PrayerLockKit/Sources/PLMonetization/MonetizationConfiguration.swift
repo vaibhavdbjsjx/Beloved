@@ -12,10 +12,7 @@ public enum SubscriptionPlan: String, Codable, CaseIterable, Sendable {
 public enum PremiumFeature: String, Codable, CaseIterable, Sendable {
     case assistant
     case fullLibrary
-    case extendedInsights
     case journal
-    case multipleSchedules
-    case additionalLanguages
 }
 
 /// Product identifiers and gating policy. Contains **no prices**: prices are set in

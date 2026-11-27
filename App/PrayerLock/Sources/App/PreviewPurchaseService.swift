@@ -1,3 +1,4 @@
+#if DEBUG
 import PLMonetization
 
 /// Development-only: the two real plans as the App Store lists them, so the paywall can be
@@ -18,3 +19,4 @@ struct PreviewPurchaseService: PurchaseService {
     func stateUpdates() -> AsyncStream<SubscriptionState> { AsyncStream { $0.finish() } }
     func subscriptionProof() async -> String? { nil }
 }
+#endif

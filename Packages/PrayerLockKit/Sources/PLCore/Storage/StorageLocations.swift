@@ -4,9 +4,8 @@ import Foundation
 ///
 /// Two deliberately separate locations:
 /// - **Private** (the app's own Application Support): profile, prayer history, journal.
-///   Extensions cannot read it. Protected with `.complete` Data Protection.
-/// - **Shared** (the App Group container): only the operational state the Screen Time
-///   extensions need — protection settings, shield copy, pending shield requests.
+///   Protected with `.complete` Data Protection.
+/// - **Shared** (the App Group container): operational state only.
 ///   Nothing sensitive goes here (principle of least sharing).
 public struct StorageLocations: Sendable {
     public let privateDirectory: URL
@@ -39,6 +38,7 @@ public struct StorageLocations: Sendable {
         )
     }
 
+#if DEBUG
     /// Temporary, isolated locations for tests and previews.
     /// Throwaway storage. A `name` reuses the same folder across launches (UI tests that
     /// relaunch the app); without one, every launch starts empty.
@@ -52,6 +52,7 @@ public struct StorageLocations: Sendable {
             appGroupIdentifier: nil
         )
     }
+#endif
 
     public func privateFile(_ name: String) -> URL {
         privateDirectory.appending(path: name, directoryHint: .notDirectory)

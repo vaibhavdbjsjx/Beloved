@@ -1,18 +1,12 @@
 import Foundation
 import PLFaith
-import PLProtection
 import PLScripture
 import UserNotifications
 
 /// Local notifications only — the app has no push server.
 ///
-/// Used for the shield → app hand-off: when "Begin" is tapped on a shield, the Shield
-/// Action extension posts a local notification the user can tap to open the moment
-/// (the only official route before iOS 26.5's `openParentalControlsApp`, and a
-/// fallback after it).
 @MainActor
 final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
-    var onOpenShieldMoment: (() -> Void)?
     /// A daily-verse notification was tapped: open the reader at its chapter.
     var onOpenDailyVerse: ((ScriptureLocation) -> Void)?
     private let center = UNUserNotificationCenter.current()
@@ -28,11 +22,6 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     @discardableResult
     func requestAuthorization() async -> Bool {
         (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-    }
-
-    /// Removes the hand-off notification once the app is open (it has done its job).
-    func clearShieldNotifications() {
-        center.removeDeliveredNotifications(withIdentifiers: [ShieldNotification.identifier])
     }
 
     // MARK: - Daily verse
@@ -53,6 +42,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
 
     nonisolated static let dailyVersePrefix = "beloved.daily-verse."
     nonisolated private static let dailyVerseRoute = "dailyVerse"
+    nonisolated private static let routeKey = "route"
 
     /// Replaces every scheduled daily-verse notification with `notifications`.
     func scheduleDailyVerses(_ notifications: [DailyVerseNotification]) async {
@@ -65,7 +55,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
             content.sound = nil
             content.threadIdentifier = "daily-verse"
             content.userInfo = [
-                ShieldNotification.routeKey: Self.dailyVerseRoute,
+                Self.routeKey: Self.dailyVerseRoute,
                 "work": item.location.work.rawValue,
                 "book": item.location.book,
                 "chapter": item.location.chapter,
@@ -143,23 +133,19 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse
     ) async {
         let info = response.notification.request.content.userInfo
-        let route = info[ShieldNotification.routeKey] as? String
+        let route = info[Self.routeKey] as? String
         if route == Self.dailyVerseRoute,
            let work = info["work"] as? String, let book = info["book"] as? String, let chapter = info["chapter"] as? Int {
             let location = ScriptureLocation(work: SourceWorkID(work), book: book, chapter: chapter)
             await MainActor.run { self.onOpenDailyVerse?(location) }
             return
         }
-        guard route == ShieldNotification.route else { return }
-        await MainActor.run { self.onOpenShieldMoment?() }
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        // In the foreground the moment opens directly; don't also show a banner.
-        let route = notification.request.content.userInfo[ShieldNotification.routeKey] as? String
-        return route == ShieldNotification.route ? [] : [.banner, .list, .sound]
+        [.banner, .list, .sound]
     }
 }

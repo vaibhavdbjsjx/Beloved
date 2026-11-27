@@ -4,7 +4,7 @@ import CoreGraphics
 /// sign of peace, rising out of the pause. It belongs to no one building or tradition.
 ///
 /// One geometry for every use: SwiftUI (`DoveShape` in PLDesign), the Screen Time shield
-/// (`ShieldArt`), and the app icon (`scripts/app-icon`, compiled together with this file).
+/// the app's brand mark, and the app icon (`scripts/app-icon`, compiled together with this file).
 /// CoreGraphics only, so it also builds for macOS tooling. Coordinates are a 100-unit design
 /// box, y down; the dove spans roughly x 10…97, y 1…61.
 public enum DoveGeometry {

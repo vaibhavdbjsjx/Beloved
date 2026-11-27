@@ -65,7 +65,7 @@ private func session(_ iso: String, outcome: PrayerSession.Outcome = .completed,
 
     @Test func forgivingConsistencyAndTotals() {
         let summary = calculator.summary(for: [
-            session("2026-10-10T08:00:00Z", trigger: .shield, themes: ["peace"], seconds: 90),
+            session("2026-10-10T08:00:00Z", trigger: .reminder, themes: ["peace"], seconds: 90),
             session("2026-10-10T09:00:00Z", themes: ["peace", "gratitude"], seconds: 30),
             session("2026-10-07T08:00:00Z", themes: ["gratitude", "peace"]),
             session("2026-09-20T08:00:00Z"),
@@ -74,7 +74,6 @@ private func session(_ iso: String, outcome: PrayerSession.Outcome = .completed,
         #expect(summary.daysPracticedLast30 == 3)
         #expect(summary.totalCompletedSessions == 4)
         #expect(summary.totalTimeInPrayer == 90 + 30 + 60 + 60)
-        #expect(summary.shieldMomentsCompleted == 1)
         #expect(summary.topThemes == ["peace", "gratitude"])
         #expect(summary.lastSevenDays.count == 7)
         #expect(summary.lastSevenDays.last?.completedSessions == 2)

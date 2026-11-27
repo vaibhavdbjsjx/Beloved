@@ -136,7 +136,7 @@ struct ChapterReaderView: View {
                     .foregroundStyle(Color.plInkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if model.env.configuration.isDevelopment,
+            if BuildFlags.isDevelopment,
                let edition = readable.primaryEdition(for: key.layout, book: key.location.book) {
                 ReviewBadge(status: edition.review.status)
             }

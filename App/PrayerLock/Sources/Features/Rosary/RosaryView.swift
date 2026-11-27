@@ -120,7 +120,7 @@ struct RosaryView: View {
     /// Whether this build may show every prayer of the rosary.
     static func isAvailable(_ model: AppModel) -> Bool {
         let visible = Set(model.env.catalog.visibleItems(policy: model.env.contentPolicy, registry: model.env.registry).map(\.id))
-        return RosaryStep.all.allSatisfy { model.env.catalog.item($0) != nil } && (model.env.configuration.isDevelopment || RosaryStep.all.allSatisfy(visible.contains))
+        return RosaryStep.all.allSatisfy { model.env.catalog.item($0) != nil } && (BuildFlags.isDevelopment || RosaryStep.all.allSatisfy(visible.contains))
     }
 
     var body: some View {

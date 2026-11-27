@@ -65,7 +65,7 @@ if [ "${1:-}" != "--quick" ]; then
 fi
 
 if [ "${1:-}" = "--ui" ]; then
-  step "UI tests on the iOS Simulator (${PL_SIMULATOR:-iPhone 17}); not evidence of Screen Time behaviour"
+  step "UI tests on the iOS Simulator (${PL_SIMULATOR:-iPhone 17})"
   xcodebuild test -project PrayerLock.xcodeproj -scheme PrayerLock \
     -destination "platform=iOS Simulator,name=${PL_SIMULATOR:-iPhone 17}" \
     -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$TMP/ui.log" | grep -E "passed \(|failed \(|error: " || true

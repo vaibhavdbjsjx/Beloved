@@ -141,8 +141,6 @@ final class CompanionUITests: XCTestCase {
         tap(app.buttons["onboarding.continue"])
         XCTAssertTrue(app.buttons["onboarding.privacyPolicy"].waitForExistence(timeout: 15))
         tap(app.buttons["onboarding.continue"])
-        XCTAssertTrue(app.staticTexts["Choose where to pause"].waitForExistence(timeout: 15))
-        tap(app.buttons["onboarding.continue"])
         tap(app.buttons["onboarding.notificationsLater"])
         tap(app.buttons["onboarding.finish"])
         XCTAssertTrue(app.buttons["today.beginMoment"].waitForExistence(timeout: 15))

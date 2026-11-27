@@ -5,12 +5,16 @@ import PLFaith
 /// A completed (or abandoned) spiritual moment. Stored locally, never uploaded.
 public struct PrayerSession: Codable, Identifiable, Hashable, Sendable {
     public enum Trigger: String, Codable, Sendable {
-        /// The user opened a protected app and came here from the shield.
-        case shield
         /// The user started a moment themselves.
         case manual
         /// From a reminder notification.
         case reminder
+
+        /// Unknown values (from older saved sessions) read as `manual` so history always loads.
+        public init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = Trigger(rawValue: raw) ?? .manual
+        }
     }
 
     public enum Outcome: String, Codable, Sendable {
@@ -27,8 +31,6 @@ public struct PrayerSession: Codable, Identifiable, Hashable, Sendable {
     public var themes: [ThemeID]
     /// Only recorded when the user allows it (`SpiritualProfile.rememberCheckIns`).
     public var mood: Mood?
-    /// Whether this moment released protected apps.
-    public var grantedAccess: Bool
 
     public init(
         id: UUID = UUID(),
@@ -38,8 +40,7 @@ public struct PrayerSession: Codable, Identifiable, Hashable, Sendable {
         outcome: Outcome,
         contentItemID: ContentItemID? = nil,
         themes: [ThemeID] = [],
-        mood: Mood? = nil,
-        grantedAccess: Bool = false
+        mood: Mood? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -49,7 +50,6 @@ public struct PrayerSession: Codable, Identifiable, Hashable, Sendable {
         self.contentItemID = contentItemID
         self.themes = themes
         self.mood = mood
-        self.grantedAccess = grantedAccess
     }
 
     public var duration: TimeInterval { max(0, endedAt.timeIntervalSince(startedAt)) }

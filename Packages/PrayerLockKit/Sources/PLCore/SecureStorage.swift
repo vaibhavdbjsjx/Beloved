@@ -118,6 +118,7 @@ public final class KeychainSecureStorage: SecureStorage, @unchecked Sendable {
     }
 }
 
+#if DEBUG
 /// In-memory storage for unit tests, previews, and throwaway UI test instances.
 public final class InMemorySecureStorage: SecureStorage, @unchecked Sendable {
     private var storage: [String: Data] = [:]
@@ -149,6 +150,7 @@ public final class InMemorySecureStorage: SecureStorage, @unchecked Sendable {
         storage.removeAll()
     }
 }
+#endif
 
 /// Coordinates persistence of the user's active session in secure storage.
 public struct AccountSessionStore: Sendable {

@@ -34,8 +34,8 @@ struct RootView: View {
 }
 
 /// Five clear places: Today (what matters now), Pray (every prayer tool and library), the
-/// faith's own scripture, the companion, and You (protection, journey, settings). The prayer
-/// moment itself is presented full screen from a shield hand-off or from Today.
+/// faith's own scripture, the companion, and You (journey, settings). The prayer
+/// moment itself is presented full screen from Today.
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
 

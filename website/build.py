@@ -44,8 +44,8 @@ APP_STORE = re.compile(r"^https://apps\.apple\.com/[a-z]{2}/app/[^/]+/id\d+/?$")
 # Values that must never reach a production build (RFC 2606 names and template text).
 EXAMPLE = re.compile(r"(\.example\b|example\.(com|org|net)|your-domain|EXAMPLE|REPLACE|localhost|127\.0\.0\.1)", re.I)
 BRAND = "Beloved"
-DESCRIPTION = ("Beloved places a gentle pause in front of the apps you choose and offers a short "
-               "moment of prayer, scripture, a mantra, a dua or a reflection before you continue.")
+DESCRIPTION = ("Beloved is a daily companion for Christians, Muslims and Hindus: prayers, mantras, duas, "
+               "scripture, prayer times, festivals and an AI companion that knows your tradition.")
 
 REQUIRED = {
     "domain": "production domain (https://…)",
@@ -353,8 +353,6 @@ NAV = [("index.html#how-it-works", "How it works"), ("index.html#privacy", "Priv
 _ICON_PATHS = {
     "check": '<path d="M5 12.5l4.2 4.2L19 7"/>',
     "x": '<path d="M7 7l10 10M17 7L7 17"/>',
-    "pause": '<rect x="6.5" y="5" width="3.5" height="14" rx="1.2"/><rect x="14" y="5" width="3.5" height="14" rx="1.2"/>',
-    "shield": '<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z"/>',
     "book": '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5v-15z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H20v3H6.5"/>',
     "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -389,7 +387,7 @@ def page(config, preview, path, title, description, body, index=True):
     domain = config["domain"] if configured(config, "domain") else ""
     canonical = f"{domain}/{public_path(config, path)}" if domain else ""
     image = f"{domain}/assets/icon-512.png" if domain else "assets/icon-512.png"
-    full_title = f"{BRAND} — A pause before the scroll" if path == "index.html" else f"{title} · {BRAND}"
+    full_title = f"{BRAND} — A moment for what matters" if path == "index.html" else f"{title} · {BRAND}"
     meta = [
         f'<meta name="description" content="{html.escape(description)}">',
         '<meta property="og:type" content="website">',
@@ -436,7 +434,7 @@ def page(config, preview, path, title, description, body, index=True):
 </main>
 <footer class="site"><div class="wrap">
 <div class="foot">
-<div><a class="brand" href="index.html">BELOVED</a><p>A pause before the scroll.<br>For iPhone.</p></div>
+<div><a class="brand" href="index.html">BELOVED</a><p>A moment for what matters.<br>For iPhone.</p></div>
 <nav aria-labelledby="f-product"><h2 id="f-product">Product</h2><ul>
 <li><a href="index.html#how-it-works">How it works</a></li>
 <li><a href="index.html#features">Features</a></li>
@@ -451,7 +449,7 @@ def page(config, preview, path, title, description, body, index=True):
 <div class="legal">
 <p>© {year} {value(config, "legal_name")}</p>
 {address}
-<p>{BRAND} is not affiliated with or endorsed by any religious organisation. Apple, iPhone, App Store and Screen Time are trademarks of Apple Inc.</p>
+<p>{BRAND} is not affiliated with or endorsed by any religious organisation. Apple, iPhone and App Store are trademarks of Apple Inc.</p>
 </div>
 </div></footer>
 </body>
@@ -475,17 +473,17 @@ def launch_block(config):
 
 def home(config, ios):
     download, notice = launch_block(config)
-    primary = download or '<a class="button" href="#how-it-works">See how it works</a>'
+    primary = download or '<a class="button" href="#how-it-works">See what is inside</a>'
     secondary = '<a class="button secondary" href="faq.html">Read the FAQ</a>'
     trust = "".join(f"<li>{icon('check')}{t}</li>" for t in
-                    ("No account", "No ads or tracking", "Stays on your iPhone"))
+                    ("No ads or tracking", "Sign in is optional", "Your prayers stay on your iPhone"))
     return f"""
 <div class="wrap">
 <section class="hero" aria-labelledby="hero-title">
 <div>
 <span class="kicker">For iPhone · iOS {ios} or later</span>
-<h1 id="hero-title">A pause before the scroll.</h1>
-<p class="lede">{BRAND} places a gentle pause in front of the apps you choose. Take a short moment of prayer, scripture, a mantra, a dua or quiet reflection — then continue with intention.</p>
+<h1 id="hero-title">A moment for what matters.</h1>
+<p class="lede">{BRAND} is a daily companion for Christians, Muslims and Hindus. Prayers, mantras and duas with their sources, scripture, prayer times, festival guides and a companion who knows your tradition.</p>
 <div class="actions">{primary}{secondary}</div>
 {notice}
 <ul class="trust">{trust}</ul>
@@ -493,50 +491,49 @@ def home(config, ios):
 <figure class="device">
 <div class="phone"><div class="screen">
 <span class="brand">BELOVED</span>
-<div class="s-title">You chose to protect this app</div>
-<div class="s-sub">Take a moment to pray before opening it.</div>
+<div class="s-title">Take a breath.</div>
+<div class="s-sub">A short prayer, verse or mantra for your tradition, whenever you want one.</div>
 <div class="s-primary">Begin</div>
-<div class="s-secondary">Not now</div>
 </div></div>
-<figcaption>Illustration of {BRAND}'s pause screen, using the app's own wording.</figcaption>
+<figcaption>Illustration of {BRAND}'s prayer moment, using the app's own wording.</figcaption>
 </figure>
 </section>
 </div>
 
 <div class="strip"><div class="wrap"><ul>
-<li><span class="icon">{icon('pause')}</span><div><strong>Intentional pauses</strong><span>Before the apps you choose</span></div></li>
-<li><span class="icon">{icon('book')}</span><div><strong>Your tradition</strong><span>Or faith-neutral moments</span></div></li>
-<li><span class="icon">{icon('lock')}</span><div><strong>Private by design</strong><span>No account, no servers</span></div></li>
-<li><span class="icon">{icon('hand')}</span><div><strong>You stay in control</strong><span>Turn it off at any time</span></div></li>
+<li><span class="icon">{icon('book')}</span><div><strong>Your tradition</strong><span>Christian, Muslim or Hindu</span></div></li>
+<li><span class="icon">{icon('sun')}</span><div><strong>Every day</strong><span>Verse, times and festivals</span></div></li>
+<li><span class="icon">{icon('lock')}</span><div><strong>Private by design</strong><span>No ads, no tracking</span></div></li>
+<li><span class="icon">{icon('hand')}</span><div><strong>You stay in control</strong><span>Delete your data any time</span></div></li>
 </ul></div></div>
 
 <section class="band" id="how-it-works" aria-labelledby="how-title"><div class="wrap">
-<div class="section-head"><h2 id="how-title">How it works</h2><p>Three steps, all on your iPhone, using Apple's Screen Time with your permission.</p></div>
+<div class="section-head"><h2 id="how-title">What is inside</h2><p>Everything {BRAND} does today.</p></div>
 <div class="steps">
 <ol class="step-list">
-<li><span class="num">1</span><div><h3>Choose apps and your practice</h3><p>Pick the apps, categories or websites to pause before — up to 50 of each, in Apple's private picker. Choose Christian, Muslim, Hindu or faith-neutral moments, with an optional tradition.</p></div></li>
-<li><span class="num">2</span><div><h3>A pause appears</h3><p>When you open a protected app, {BRAND}'s pause screen appears first. Tap Begin, or Not now to close the app.</p></div></li>
-<li><span class="num">3</span><div><h3>Take your moment, then continue</h3><p>After a short prayer, verse, mantra, dua or reflection, your apps open for 5, 15, 30 or 60 minutes, or the rest of the day. Then the pause returns.</p></div></li>
+<li><span class="num">1</span><div><h3>Choose your tradition</h3><p>Pick Christian, Muslim or Hindu, with an optional tradition. Hindu users can choose who they pray to today, from Ganesha to the Navagraha.</p></div></li>
+<li><span class="num">2</span><div><h3>Pray with trusted words</h3><p>Prayers, mantras and duas come word for word from public-domain and openly licensed sources, shown with their source. Nothing sacred is written by AI.</p></div></li>
+<li><span class="num">3</span><div><h3>Keep your day</h3><p>Prayer times and Qibla, a japa mala and tasbih counter, the Rosary, reading plans, a prayer journal and festival guides.</p></div></li>
 </ol>
 <figure class="device">
 <div class="phone"><div class="screen moment">
-<div class="s-title">Sit quietly for a moment.</div>
-<div class="s-sub">Breathe slowly. Let your shoulders fall. When you're ready, continue.</div>
-<div class="s-primary">I'm ready</div>
+<div class="s-title">Thank you for pausing.</div>
+<div class="s-sub">Kept in your Journey, on this iPhone.</div>
+<div class="s-primary">Done</div>
 </div></div>
-<figcaption>Illustration of a faith-neutral moment, using the app's own wording.</figcaption>
+<figcaption>Illustration of a completed moment, using the app's own wording.</figcaption>
 </figure>
 </div>
 </div></section>
 
 <section class="band soft" id="features" aria-labelledby="features-title"><div class="wrap">
-<div class="section-head"><h2 id="features-title">Made for intention, not pressure</h2><p>Everything {BRAND} does today — nothing it doesn't.</p></div>
+<div class="section-head"><h2 id="features-title">Made for devotion</h2><p>Everything {BRAND} does today — nothing it doesn't.</p></div>
 <div class="grid">
-<div class="card"><span class="icon">{icon('pause')}</span><h3>Intentional app pauses</h3><p>Opening a protected app becomes a decision rather than a reflex.</p></div>
-<div class="card"><span class="icon">{icon('shield')}</span><h3>Built on Screen Time</h3><p>Uses Apple's Screen Time frameworks with your permission. Turn protection off whenever you like.</p></div>
-<div class="card"><span class="icon">{icon('book')}</span><h3>Prayer and reflection</h3><p>Short moments for your tradition. Religious texts appear only after review; composed prayers are clearly labelled.</p></div>
-<div class="card"><span class="icon">{icon('globe')}</span><h3>Several traditions</h3><p>Christianity, Islam and Hinduism with optional traditions — or faith-neutral moments of breath and intention.</p></div>
-<div class="card"><span class="icon">{icon('sun')}</span><h3>A quiet journey</h3><p>See your completed moments over time. No streak pressure, no badges designed to compel.</p></div>
+<div class="card"><span class="icon">{icon('book')}</span><h3>Scripture and prayer</h3><p>The Bible, the Qur'an and the Bhagavad Gita, with reading plans, plus prayers, mantras and duas with their sources.</p></div>
+<div class="card"><span class="icon">{icon('sun')}</span><h3>Prayer times and festivals</h3><p>Prayer times calculated on your iPhone, Qibla, Hijri date, and festival dates with step-by-step guides.</p></div>
+<div class="card"><span class="icon">{icon('globe')}</span><h3>A companion</h3><p>Ask about stories, history or how to do a prayer or puja. Replies are written by AI and labelled as such.</p></div>
+<div class="card"><span class="icon">{icon('lock')}</span><h3>Private by design</h3><p>No ads and no tracking. Your prayers, journal and location stay on your iPhone, and sync only to your own iCloud.</p></div>
+<div class="card"><span class="icon">{icon('hand')}</span><h3>Free to use</h3><p>Core features are free. Beloved Premium adds more companion questions, long stotras, the guided Rosary and more.</p></div>
 <div class="card"><span class="icon">{icon('a11y')}</span><h3>Accessible</h3><p>Built with system text styles for Dynamic Type, VoiceOver labels and Reduce Motion support.</p></div>
 </div>
 <div class="chips" aria-label="Supported traditions">
@@ -547,49 +544,26 @@ def home(config, ios):
 </div>
 </div></section>
 
-<section class="band" aria-labelledby="screen-time-title"><div class="wrap">
-<div class="section-head"><h2 id="screen-time-title">Screen Time, explained honestly</h2><p>What {BRAND} can see and do — and what iOS doesn't allow.</p></div>
-<div class="two">
-<div class="panel"><h3>What access means</h3>{checks([
-    f"{BRAND} asks for Screen Time access for your own iPhone; iOS confirms with Face ID, Touch ID or your passcode.",
-    "It receives anonymous tokens for the apps you pick — never their names, and never how long you use them.",
-    f"If you don't allow access, nothing is paused and the rest of {BRAND} still works.",
-    "You can turn protection off in the app, or remove access in the Settings app, at any time.",
-])}</div>
-<div class="panel"><h3>What it can't do</h3>{checks([
-    "Block phone calls, silence other apps' notifications or turn on Focus — iOS doesn't allow it.",
-    "Schedule anything shorter than 15 minutes, so short unlocks end after at most 15 minutes.",
-    "Supervise someone else's device. It isn't a parental-control service.",
-], positive=False)}</div>
-</div>
-</div></section>
-
-<section class="band soft" id="privacy" aria-labelledby="privacy-title"><div class="wrap">
+<section class="band" id="privacy" aria-labelledby="privacy-title"><div class="wrap">
 <div class="two">
 <div>
 <h2 id="privacy-title">Your prayers stay yours.</h2>
-<p class="lede">{BRAND} has no account and no servers for your data. What you choose and pray stays on your iPhone.</p>
+<p class="lede">What you choose and pray stays on your iPhone. The only things that leave it are listed in the Privacy Policy.</p>
 <div class="actions"><a class="button secondary" href="privacy.html">Read the Privacy Policy</a></div>
 </div>
 <div class="panel">{checks([
-    "No account and no sign-in",
-    "Your practice, check-ins and history are stored only on your iPhone",
-    "No analytics, advertising or tracking code, and no third-party libraries",
+    "Sign in with Apple is optional; no account is needed",
+    "Your practice, journal and history are stored on your iPhone, and in your own iCloud if sync is on",
+    "No analytics, advertising or tracking code",
+    "Companion questions are sent to Beloved's server and Google Gemini only when you ask one",
     "Delete everything at any time in Settings → Delete all my data",
 ])}</div>
 </div>
 </div></section>
 
-<section class="band" aria-labelledby="why-title"><div class="wrap narrow center">
-<p class="kicker">Why {BRAND}</p>
-<h2 id="why-title" class="visually-hidden">Why {BRAND}</h2>
-<blockquote class="why">We reach for our phones many times a day without deciding to. {BRAND} gives that reflex a different first step.</blockquote>
-<p class="lede center">It doesn't take your phone away, and it doesn't promise to change your habits, your health or your faith. It simply makes room for a pause.</p>
-</div></section>
-
-<section class="band" aria-labelledby="cta-title"><div class="wrap"><div class="cta">
-<h2 id="cta-title">Make room for a pause.</h2>
-<p>Questions about Screen Time, privacy or setup? The answers are a click away.</p>
+<section class="band soft" aria-labelledby="cta-title"><div class="wrap"><div class="cta">
+<h2 id="cta-title">Make room for what matters.</h2>
+<p>Questions about privacy or setup? The answers are a click away.</p>
 <div class="actions">{download or '<a class="button" href="faq.html">Read the FAQ</a>'}<a class="button secondary" href="support.html">Get support</a></div>
 </div></div></section>
 """
@@ -597,42 +571,35 @@ def home(config, ios):
 
 FAQ = [
     ("What is Beloved?",
-     "<p>An iPhone app that places a pause in front of the apps you choose. Before you continue, it offers a short moment of prayer, scripture, a mantra, a dua or a reflection for your practice.</p>"),
-    ("How does the app pausing work?",
-     "<p>With your permission, Beloved uses Apple's Screen Time frameworks. You choose apps, categories or websites (up to 50 of each). When you open one, iOS shows Beloved's pause screen. Tap Begin for your moment; afterwards the apps open for the time you chose — 5, 15, 30 or 60 minutes, or the rest of the day — and then the pause returns.</p>"
-     "<p>iOS can't schedule anything shorter than 15 minutes, so with a 5-minute choice the apps close again after at most 15 minutes.</p>"),
-    ("Can Beloved block calls or notifications?",
-     "<p>No. iOS doesn't let apps block phone calls, silence other apps' notifications or turn on Focus.</p>"),
+     "<p>An iPhone app for daily prayer and devotion in Christian, Muslim and Hindu traditions: prayers, mantras and duas with their sources, scripture, prayer times and Qibla, a japa mala and tasbih counter, the Rosary, festival guides, a prayer journal and an AI companion.</p>"),
+    ("Where do the prayers and scripture come from?",
+     "<p>Prayers, mantras, duas and scripture come word for word from public-domain and openly licensed sources and are shown with their source. Nothing sacred is written by AI.</p>"),
+    ("How does the companion work?",
+     "<p>You can ask about stories, history, festivals or how to do a puja, prayer or fast. Replies are written by AI and labelled as such. Your question and your faith context are sent to Beloved's server and Google Gemini to write the reply. Free: 10 questions a day. Premium: 100.</p>"),
     ("Does Beloved read my messages?",
-     "<p>No. Beloved has no access to your messages, e-mail, photos, contacts or the content of any app.</p>"),
-    ("Does Beloved track my location?",
-     "<p>No. Beloved never asks for location access and contains no tracking code.</p>"),
-    ("What Screen Time permission does Beloved need?",
-     "<p>Beloved asks for Screen Time access for your own iPhone. iOS asks you to confirm with Face ID, Touch ID or your passcode. Beloved receives anonymous tokens for the apps you pick — not their names, and not how long you use them.</p>"),
-    ("What happens if I don't allow Screen Time access?",
-     "<p>Nothing is paused, and the rest of Beloved still works — you can open a moment from Today at any time. You can allow access later in Beloved's Protection tab.</p>"),
+     "<p>No. Beloved has no access to your messages, e-mail, photos, contacts or the content of any other app.</p>"),
+    ("Does Beloved use my location?",
+     "<p>Only if you choose &ldquo;Use my location&rdquo; for prayer times and Qibla. Your approximate location is rounded and kept on your iPhone, and is never sent to Beloved's server.</p>"),
     ("Why does Beloved ask for notifications?",
-     "<p>Only for one thing: when you tap Begin on a pause screen, iOS may not be able to open Beloved directly, so a notification takes you to your moment. If you say no, pauses still work. You can change this later in Beloved → Settings → Notifications.</p>"),
-    ("Can I choose which apps are protected?",
-     "<p>Yes. You choose every app, category and website, and you can change or remove them in the Protection tab at any time.</p>"),
+     "<p>Only for things you turn on: a daily verse, prayer-time reminders and festival greetings. You can change this any time in Settings.</p>"),
+    ("Do I need an account?",
+     "<p>No. Sign in with Apple is optional and only shows your name and photo in the app. If iCloud sync is on, a copy of your choices and journal is kept in your own private iCloud so it returns on a new iPhone.</p>"),
     ("Is my data sent to a server?",
-     "<p>No. Beloved has no servers for your data and no account. Everything stays on your iPhone and in your own device backups.</p>"),
-    ("How do I reset my setup?",
-     "<p>Change your practice and preferences in Settings, and your protected apps in the Protection tab. To start completely fresh, use Settings → Delete all my data; Beloved then shows setup again.</p>"),
+     "<p>Your prayers, journal and history stay on your iPhone. The only things sent anywhere are companion questions (to Beloved's server and Google Gemini), your own iCloud sync, and purchases handled by Apple. See the Privacy Policy for the full list.</p>"),
+    ("Does Beloved cost anything?",
+     "<p>Core features are free. Beloved Premium is an optional auto-renewing subscription that adds 100 companion questions a day, every long stotra, the guided Rosary, all reading plans and an unlimited journal. Prices and the free trial are shown in the app and on the App Store. Manage or cancel in Settings → Apple ID → Subscriptions.</p>"),
     ("How do I delete my data?",
-     "<p>Open Beloved → Settings → Delete all my data. This removes your profile, check-ins and history, and removes all pauses. Deleting the app also removes its data. There is no account to delete.</p>"),
+     "<p>Open Beloved → Settings → Delete all my data. This removes your profile, check-ins, journal and history from your iPhone and your iCloud copy. Deleting the app also removes its data.</p>"),
     ("Is Beloved affiliated with a particular religion?",
-     "<p>No. Beloved is not affiliated with or endorsed by any religious organisation, and nothing in it is religious instruction.</p>"),
+     "<p>No. Beloved is an independent app, not affiliated with or endorsed by any religious organisation, and nothing in it is religious instruction. It does not replace your priest, pastor, imam, pandit, teacher, therapist or doctor.</p>"),
     ("Which traditions does Beloved support?",
      "<p>Christianity (Catholic, Orthodox, Protestant, Anglican or non-denominational), Islam (Sunni or Shia) and Hinduism (Shaiva, Vaishnava, Shakta or Smarta), plus faith-neutral moments. Choosing a tradition is optional.</p>"),
-    ("Does Beloved cost anything or have subscriptions?",
-     "<p>This version has no in-app purchases and no subscriptions.</p>"),
 ]
 
 
 def faq():
     items = "\n".join(f"<details><summary>{html.escape(q)}</summary>{a}</details>" for q, a in FAQ)
-    return (page_head("Frequently asked questions", f"How {BRAND} works, what it can and can't do, and how your privacy is protected.")
+    return (page_head("Frequently asked questions", f"What {BRAND} offers, how the companion works, and how your privacy is protected.")
             + f"""<div class="doc-body"><div class="wrap narrow">
 <div class="faq-list">{items}</div>
 <p class="muted center notice">Didn't find your answer? <a href="support.html#contact">Contact support</a>.</p>
@@ -646,29 +613,27 @@ def support(config, ios):
         button = f'<div class="actions"><a class="button" href="mailto:{email}">E-mail support</a></div>'
     else:
         contact, button = value(config, "support_email"), ""
-    return (page_head(f"{BRAND} support", "Help with pauses, Screen Time access, notifications and your data.")
+    return (page_head(f"{BRAND} support", "Help with the app, notifications, subscriptions and your data.")
             + f"""<div class="doc-body"><div class="wrap">
 <div class="help-grid">
 <div class="panel" id="requirements"><h2>Requirements</h2><ul>
 <li>An iPhone running iOS {ios} or later.</li>
-<li>Screen Time access, which you allow inside {BRAND}, for pauses to work.</li>
+<li>An internet connection for the companion, Sign in with Apple, iCloud sync and subscriptions. Scripture, prayers and prayer times work offline.</li>
 </ul></div>
-<div class="panel"><h2>Pauses don't appear</h2><ul>
-<li>Open {BRAND} → Protection and check that Screen Time access is allowed, at least one app is chosen and Protection is on.</li>
-<li>If {BRAND} says “Confirm your apps”, tap Choose apps again — iOS sometimes asks you to reconfirm.</li>
-<li>If you recently tapped Begin, the apps may still be open for the time you chose.</li>
+<div class="panel"><h2>Prayer times or Qibla look wrong</h2><ul>
+<li>Allow location when asked, or check the calculation method in Pray → Prayer times.</li>
+<li>If location is off, turn it on for {BRAND} in Settings → Privacy &amp; Security → Location Services.</li>
 </ul></div>
-<div class="panel"><h2>Screen Time access</h2><ul>
-<li>Declined it? Open {BRAND} → Protection and tap Allow Screen Time access.</li>
-<li>Turned it off in the Settings app? {BRAND} shows “Protection is paused”. Allow access again — your chosen apps are kept.</li>
-<li>iOS confirms access with Face ID, Touch ID or your passcode. {BRAND} never sees your passcode.</li>
+<div class="panel"><h2>Notifications</h2><ul>
+<li>Daily verse, prayer reminders and festival greetings are optional. Turn them on in {BRAND} → Settings.</li>
+<li>If they are blocked, allow notifications for {BRAND} in the iPhone Settings app.</li>
 </ul></div>
-<div class="panel"><h2>Tapping Begin doesn't open {BRAND}</h2><ul>
-<li>On some iOS versions, apps can't be opened directly from a pause screen, so {BRAND} sends a notification instead — tap it to begin.</li>
-<li>No notification? Open {BRAND} → Settings → Notifications. If they're off, it takes you to the right place in the Settings app.</li>
+<div class="panel"><h2>Subscriptions</h2><ul>
+<li>Manage or cancel Beloved Premium in Settings → Apple ID → Subscriptions.</li>
+<li>Already subscribed on another device? Use Restore purchases in {BRAND} → Settings.</li>
 </ul></div>
 <div class="panel"><h2>Starting over</h2><ul>
-<li>Settings → Delete all my data removes everything {BRAND} stored and shows setup again. There is no account.</li>
+<li>Settings → Delete all my data removes everything {BRAND} stored and shows setup again.</li>
 <li>More answers are in the <a href="faq.html">FAQ</a>.</li>
 </ul></div>
 </div>
@@ -760,8 +725,8 @@ def build(config, preview, out_dir):
 
     pages = {
         "index.html": make("index.html", BRAND, DESCRIPTION, home(config, ios)),
-        "faq.html": make("faq.html", "FAQ", "Answers about how Beloved pauses apps, Screen Time access, privacy and supported traditions.", faq()),
-        "support.html": make("support.html", "Support", "Get help with Beloved: requirements, pauses, Screen Time access, notifications and contact.", support(config, ios)),
+        "faq.html": make("faq.html", "FAQ", "Answers about Beloved, the companion, privacy and supported traditions.", faq()),
+        "support.html": make("support.html", "Support", "Get help with Beloved: requirements, notifications, subscriptions and contact.", support(config, ios)),
         "privacy.html": make("privacy.html", "Privacy Policy", "What Beloved stores, where it stays, and how to delete it.", legal(html.escape(policy_title), "What Beloved stores, where it stays, and how to delete it.", markdown_to_html(policy_body))),
         "terms.html": make("terms.html", "Terms of Use", "The terms for using the Beloved app and website.", legal(html.escape(terms_title), "The terms for using the Beloved app and this website.", terms_html)),
         "404.html": make("404.html", "Page not found", DESCRIPTION, not_found(), index=False),

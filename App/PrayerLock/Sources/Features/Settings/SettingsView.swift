@@ -23,7 +23,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 accountSection
-                protectionAndJourney
+                journeySection
                 practice
                 intentionsSection
                 appearanceSection
@@ -58,7 +58,7 @@ struct SettingsView: View {
                     Task { await model.deleteAllData() }
                 }
             } message: {
-                Text("This permanently removes your profile, conversations, check-ins, and prayer history from this iPhone, and turns off protection. It can't be undone.")
+                Text("This permanently removes your profile, conversations, check-ins, and prayer history from this iPhone. It can't be undone.")
             }
             .confirmationDialog(
                 "Sign out of Beloved?",
@@ -162,25 +162,9 @@ struct SettingsView: View {
         .listRowBackground(Color.plSurface)
     }
 
-    /// The pause itself (Screen Time protection) and the record of pauses, first.
-    private var protectionAndJourney: some View {
+    /// The record of prayers over time, and iCloud sync.
+    private var journeySection: some View {
         Section {
-            if model.screenTimeEnabled {
-            NavigationLink {
-                ProtectionView(embedded: true)
-            } label: {
-                HStack(spacing: PLSpacing.m) {
-                    PLIconBadge("shield.lefthalf.filled", size: 36)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Protection").font(.plHeadline).foregroundStyle(Color.plInk)
-                        Text(model.protectionStatus.title)
-                            .font(.plCaption)
-                            .foregroundStyle(model.protectionStatus.tone == .attention ? Color.plCaution : Color.plInkSecondary)
-                    }
-                }
-            }
-            .accessibilityIdentifier("you.protection")
-            }
             NavigationLink {
                 JourneyView()
             } label: {
@@ -389,7 +373,7 @@ struct SettingsView: View {
             Text("Notifications")
                 .foregroundStyle(Color.plInkSecondary)
         } footer: {
-            Text("Used when you tap Begin on a paused app and iOS can't open \(AppBrand.displayName) directly — a notification takes you to your moment — and for the daily verse, if you turn it on. Pauses work either way.")
+            Text("Used for the daily verse, prayer-time reminders and festival greetings, if you turn them on.")
                 .foregroundStyle(Color.plInkSecondary)
         }
         .listRowBackground(Color.plSurface)
@@ -441,8 +425,8 @@ struct SettingsView: View {
     private var sources: some View {
         Section {
             NavigationLink("Sources & attributions") { SourcesView() }
-            if model.env.configuration.isDevelopment {
-                Text("Development build: unreviewed draft content is visible and marked. Release builds show only reviewed, rights-cleared content.")
+            if BuildFlags.isDevelopment {
+                Text(verbatim: "Development build: unreviewed draft content is visible and marked.")
                     .font(.plCaption)
                     .foregroundStyle(Color.plCaution)
             }
@@ -451,16 +435,6 @@ struct SettingsView: View {
                 .foregroundStyle(Color.plInkSecondary)
         }
         .listRowBackground(Color.plSurface)
-        if model.env.configuration.isDevelopment && model.screenTimeEnabled {
-            Section {
-                NavigationLink("Protection diagnostics") { ProtectionDiagnosticsView() }
-                    .accessibilityIdentifier("settings.diagnostics")
-            } header: {
-                Text("Development")
-                    .foregroundStyle(Color.plInkSecondary)
-            }
-            .listRowBackground(Color.plSurface)
-        }
     }
 
     private var supportSection: some View {
@@ -612,18 +586,8 @@ struct PrivacyDetailView: View {
             Section("Stored on this iPhone") {
                 Text("Your faith and preferences, where you left off reading, your prayer journal, your conversations with the companion, today's check-in (if remembered), and your prayer history. Protected by iOS Data Protection — unreadable while your iPhone is locked. With iCloud sync on, a copy (not companion conversations or your location) is kept in your own iCloud so it returns on a new iPhone.")
             }
-            if model.screenTimeEnabled {
-                Section("Never collected") {
-                    Text("Which apps you use or for how long. Screen Time gives \(AppBrand.displayName) anonymous tokens only, and app usage data never leaves Apple's frameworks.")
-                }
-            }
             Section("Sent only when you use the Companion") {
                 Text("When you write to the Companion, your message and faith context are sent to Beloved's server and Google Gemini for the reply. Beloved stores no conversations — only short-lived daily message counts.")
-            }
-            if model.screenTimeEnabled {
-                Section("Shared with the app's own extensions") {
-                    Text("To show the pause screen, the app's Screen Time extensions read your protection settings and the pause-screen text. They never read your prayer history.")
-                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -654,7 +618,7 @@ struct SourcesView: View {
         List {
             ForEach(env.registry.faiths) { faith in
                 let editions = faith.sources.flatMap(\.editions).filter {
-                    env.configuration.isDevelopment || cited.contains($0.id)
+                    BuildFlags.isDevelopment || cited.contains($0.id)
                 }
                 if !editions.isEmpty {
                     Section(faith.name.resolved(for: model.profile.languages)) {

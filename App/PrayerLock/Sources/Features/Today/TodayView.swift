@@ -2,11 +2,10 @@ import PLCalendar
 import PLContent
 import PLDesign
 import PLFaith
-import PLProtection
 import SwiftUI
 
 /// Today: the hour's light, a greeting, today's moment, and one quiet ledger of what
-/// matters (your intention, how you're arriving, protection). Deliberately not a dashboard:
+/// matters (your intention, how you're arriving). Deliberately not a dashboard:
 /// the only prominent action is the moment itself.
 struct TodayView: View {
     @Environment(AppModel.self) private var model
@@ -16,7 +15,6 @@ struct TodayView: View {
     @State private var showingCounter = false
     @State private var showingJournal = false
     @State private var showingRosary = false
-    @State private var showingProtection = false
 
     var body: some View {
         NavigationStack {
@@ -91,9 +89,6 @@ struct TodayView: View {
             }
             .navigationDestination(isPresented: $showingJourney) {
                 JourneyView()
-            }
-            .navigationDestination(isPresented: $showingProtection) {
-                ProtectionView(embedded: true)
             }
             .task {
                 await model.refreshHabits()
@@ -267,17 +262,6 @@ struct TodayView: View {
             ) { showingMood = true }
             .accessibilityIdentifier("today.mood")
             PLHairline().padding(.leading, PLSpacing.xxxl)
-            if model.screenTimeEnabled {
-                LedgerRow(
-                    label: String(localized: "Protection"),
-                    systemImage: "shield.lefthalf.filled",
-                    value: model.protectionStatus.title,
-                    detail: model.protectionStatus.summary,
-                    tone: model.protectionStatus.tone
-                ) { showingProtection = true }
-                .accessibilityIdentifier("today.protection")
-                PLHairline().padding(.leading, PLSpacing.xxxl)
-            }
             LedgerRow(
                 label: String(localized: "Your journey"),
                 systemImage: "circle.grid.3x3",
@@ -387,8 +371,7 @@ private struct LedgerRow: View {
     var tone: PLStatusTone?
     let action: () -> Void
 
-    /// Problems (protection paused, apps to confirm) read in caution ink — with words that
-    /// say so — so they're noticed without alarm.
+    /// Problems read in caution ink — with words that say so — so they're noticed without alarm.
     private var valueColor: Color {
         if tone == .attention { return .plCaution }
         return isPlaceholder ? .plInkSecondary : .plInk
@@ -526,21 +509,6 @@ extension ContentLength {
         case .brief: String(localized: "Under a minute")
         case .standard: String(localized: "About a minute")
         case .extended: String(localized: "A few quiet minutes")
-        }
-    }
-}
-
-extension ProtectionStatus {
-    var summary: String {
-        switch self {
-        case .unavailable: String(localized: "Screen Time isn't available on this device")
-        case .needsAuthorization: String(localized: "Allow Screen Time access to begin")
-        case .authorizationRevoked: String(localized: "Screen Time access is turned off")
-        case .needsReselection: String(localized: "iOS needs you to confirm your apps again")
-        case .needsSelection: String(localized: "Nothing is paused yet")
-        case .off: String(localized: "Your chosen apps open freely")
-        case .active: String(localized: "Chosen apps open after a moment")
-        case let .unlocked(until): String(localized: "Apps open until \(until.formatted(date: .omitted, time: .shortened))")
         }
     }
 }

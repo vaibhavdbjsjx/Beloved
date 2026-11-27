@@ -32,66 +32,6 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLCoreTests"
-               BuildableName = "PLCoreTests"
-               BlueprintName = "PLCoreTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLFaithTests"
-               BuildableName = "PLFaithTests"
-               BlueprintName = "PLFaithTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLContentTests"
-               BuildableName = "PLContentTests"
-               BlueprintName = "PLContentTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLCalendarTests"
-               BuildableName = "PLCalendarTests"
-               BlueprintName = "PLCalendarTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLHabitsTests"
-               BuildableName = "PLHabitsTests"
-               BlueprintName = "PLHabitsTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PLProtectionTests"
-               BuildableName = "PLProtectionTests"
-               BlueprintName = "PLProtectionTests"
-               ReferencedContainer = "container:Packages/PrayerLockKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
                BlueprintIdentifier = "PLMonetizationTests"
                BuildableName = "PLMonetizationTests"
                BlueprintName = "PLMonetizationTests"

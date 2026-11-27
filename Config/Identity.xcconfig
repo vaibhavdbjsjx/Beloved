@@ -2,9 +2,6 @@
 // The ONE place for the app's final identifiers. Everything else derives from them:
 //
 //   App                    $(PL_BUNDLE_ID_PREFIX)
-//   Shield Configuration   $(PL_BUNDLE_ID_PREFIX).ShieldConfiguration
-//   Shield Action          $(PL_BUNDLE_ID_PREFIX).ShieldAction
-//   Activity Monitor       $(PL_BUNDLE_ID_PREFIX).ActivityMonitor
 //   UI tests               $(PL_BUNDLE_ID_PREFIX).UITests
 //   App Group              group.$(PL_BUNDLE_ID_PREFIX)
 //

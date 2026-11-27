@@ -1,6 +1,5 @@
 import PLDesign
 import PLFaith
-import PLProtection
 import SwiftUI
 import UserNotifications
 
@@ -64,7 +63,7 @@ struct OnboardingView: View {
         guard let progress = model.stored.onboardingProgress else { return }
         draft = model.profile
         hasChosenFaith = progress.hasChosenFaith
-        step = OnboardingFlow(faith: draft.faithID.flatMap(model.env.registry.faith), includesProtection: model.screenTimeEnabled).resumeStep(for: progress)
+        step = OnboardingFlow(faith: draft.faithID.flatMap(model.env.registry.faith)).resumeStep(for: progress)
     }
 
     private func saveProgress() {
@@ -74,7 +73,7 @@ struct OnboardingView: View {
 
     // MARK: - Navigation
 
-    private var flow: OnboardingFlow { OnboardingFlow(faith: faith, includesProtection: model.screenTimeEnabled) }
+    private var flow: OnboardingFlow { OnboardingFlow(faith: faith) }
 
     private func move(by offset: Int) {
         nameFocused = false
@@ -141,12 +140,6 @@ struct OnboardingView: View {
                     .buttonStyle(.plPrimary)
                     .disabled(!hasChosenFaith)
                     .accessibilityIdentifier("onboarding.continue")
-            case .protection:
-                Button("Continue") { move(by: 1) }
-                    .buttonStyle(.plPrimary)
-                    .accessibilityIdentifier("onboarding.continue")
-                Button("Set up later") { move(by: 1) }
-                    .buttonStyle(.plQuiet(.plInkSecondary))
             case .notifications:
                 Button("Allow notifications") {
                     Task {
@@ -245,10 +238,6 @@ struct OnboardingView: View {
                         PLHairline().padding(.leading, PLSpacing.xxxl)
                         privacyRow("person.crop.circle.badge.xmark", "No account. No ads. Your spiritual data is never sold.")
                         PLHairline().padding(.leading, PLSpacing.xxxl)
-                        if model.screenTimeEnabled {
-                            privacyRow("eye.slash", "Screen Time gives \(AppBrand.displayName) anonymous tokens — never which apps you use or for how long.")
-                            PLHairline().padding(.leading, PLSpacing.xxxl)
-                        }
                         privacyRow("trash", "Delete everything at any time in Settings.")
                     }
                     .plPaper(padding: 0)
@@ -266,24 +255,11 @@ struct OnboardingView: View {
                 }
             }
 
-        case .protection:
-            stepScroll(title: "Choose where to pause",
-                       subtitle: "When you open one of these apps, \(AppBrand.displayName) invites you to pause first. After your moment, they open for the time you choose.") {
-                VStack(alignment: .leading, spacing: PLSpacing.l) {
-                    ProtectionSetupPanel()
-                    Text("If you skip this or don't allow Screen Time access, nothing is paused — the rest of \(AppBrand.displayName) still works, and you can set this up any time in the Protection tab.")
-                        .font(.plCaption)
-                        .foregroundStyle(Color.plInkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
         case .notifications:
-            stepScroll(title: "One notification, when you need it",
-                       subtitle: "When you tap Begin on a paused app, iOS may not be able to open \(AppBrand.displayName) directly. This is the only notification \(AppBrand.displayName) sends — it takes you straight to your moment.") {
+            stepScroll(title: "Gentle reminders, if you want them",
+                       subtitle: "\(AppBrand.displayName) can send a daily verse, prayer-time reminders and festival greetings. Nothing is sent unless you turn it on.") {
                 VStack(alignment: .leading, spacing: PLSpacing.l) {
-                    NotificationPreview(copy: ShieldCopyFactory.make(for: draft))
-                    Text("If you choose Not now, \(AppBrand.displayName) still pauses your apps. You can change this later in Settings.")
+                    Text("If you choose Not now, everything else still works. You can change this later in Settings.")
                         .font(.plCaption)
                         .foregroundStyle(Color.plInkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -303,10 +279,6 @@ struct OnboardingView: View {
                             summaryRow("Intention", value: "“\(intention)”", systemImage: "sparkle")
                         }
                         PLHairline().padding(.leading, PLSpacing.xxxl)
-                        if model.screenTimeEnabled {
-                            summaryRow("Protection", value: protectionSummary, systemImage: "shield.lefthalf.filled")
-                            PLHairline().padding(.leading, PLSpacing.xxxl)
-                        }
                         summaryRow("Notifications", value: notificationSummary, systemImage: "bell")
                     }
                     .plPaper(padding: 0)
@@ -333,12 +305,10 @@ struct OnboardingView: View {
                             Text(AppBrand.displayName)
                                 .plEyebrow()
                         }
-                        Text(model.screenTimeEnabled ? "A pause before the scroll." : "A moment for what matters.")
+                        Text("A moment for what matters.")
                             .plHero()
                             .accessibilityAddTraits(.isHeader)
-                        Text(model.screenTimeEnabled
-                             ? "When you reach for a distracting app, \(AppBrand.displayName) offers a moment of prayer or stillness first — then you continue, on purpose."
-                             : "Prayers, mantras, duas and scripture for your faith — with your festivals, prayer times and a companion who knows your tradition.")
+                        Text("Prayers, mantras, duas and scripture for your faith — with your festivals, prayer times and a companion who knows your tradition.")
                             .font(.plCallout)
                             .foregroundStyle(Color.plInkSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -410,16 +380,6 @@ struct OnboardingView: View {
         return parts.joined(separator: " · ")
     }
 
-    private var hasProtection: Bool {
-        model.protectionSettings.isEnabled && !model.env.protection.selection.isEmptySelection
-    }
-
-    private var protectionSummary: String {
-        hasProtection
-            ? String(localized: "On · apps open for \(model.protectionSettings.unlockDuration.title) after a moment")
-            : String(localized: "Not set up yet")
-    }
-
     private var notificationSummary: String {
         switch notificationStatus {
         case .authorized, .provisional, .ephemeral: String(localized: "On")
@@ -429,12 +389,7 @@ struct OnboardingView: View {
     }
 
     private var nextStepSummary: String {
-        if !model.screenTimeEnabled {
-            return String(localized: "Open Today for a moment whenever you like, and explore prayers, festivals and your companion in the Pray tab.")
-        }
-        return hasProtection
-            ? String(localized: "Next time you open a chosen app, a pause appears first. Tap Begin for your moment, then continue with intention.")
-            : String(localized: "Open Today for a moment whenever you like. Set up protection in the Protection tab when you're ready.")
+        String(localized: "Open Today for a moment whenever you like, and explore prayers, festivals and your companion in the Pray tab.")
     }
 
     private var offersDevotionalCustoms: Bool {
@@ -470,42 +425,5 @@ struct OnboardingView: View {
             .padding(.bottom, PLSpacing.xl)
         }
         .scrollDismissesKeyboard(.interactively)
-    }
-}
-
-/// What the hand-off notification looks like, using the exact copy the app sends.
-private struct NotificationPreview: View {
-    let copy: ShieldCopy
-
-    var body: some View {
-        HStack(alignment: .top, spacing: PLSpacing.s) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(Color(red: 0.13, green: 0.20, blue: 0.43))
-                ThresholdMark(size: 17)
-            }
-            .frame(width: 38, height: 38)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Text(AppBrand.displayName.uppercased())
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.plInkSecondary)
-                    Spacer()
-                    Text("now")
-                        .font(.caption2)
-                        .foregroundStyle(Color.plInkSecondary)
-                }
-                Text(copy.notificationTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.plInk)
-                Text(copy.notificationBody)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.plInk)
-            }
-        }
-        .padding(PLSpacing.m)
-        .plPaper(radius: 20, padding: 0)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Example notification: \(copy.notificationTitle). \(copy.notificationBody)"))
     }
 }

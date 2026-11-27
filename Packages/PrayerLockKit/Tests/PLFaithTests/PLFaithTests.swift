@@ -110,8 +110,8 @@ import Testing
 
     @Test func interruptedSetupResumesAtTheSavedStep() throws {
         let flow = OnboardingFlow(faith: try faith("islam"))
-        let progress = OnboardingProgress(step: .protection, hasChosenFaith: true)
-        #expect(flow.resumeStep(for: progress) == .protection)
+        let progress = OnboardingProgress(step: .privacy, hasChosenFaith: true)
+        #expect(flow.resumeStep(for: progress) == .privacy)
     }
 
     @Test func resumingBeforeTheFaithChoiceNeedsNoChoice() {

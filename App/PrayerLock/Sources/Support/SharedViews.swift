@@ -1,7 +1,6 @@
 import PLContent
 import PLDesign
 import PLFaith
-import PLProtection
 import SwiftUI
 
 // MARK: - Headings
@@ -206,32 +205,6 @@ struct IntentionsEditor: View {
                 intentions[index] = String(value.prefix(SpiritualProfile.maximumIntentionLength))
             }
         )
-    }
-}
-
-// MARK: - Protection presentation
-
-extension ProtectionStatus {
-    var tone: PLStatusTone {
-        switch self {
-        case .active, .unlocked: .active
-        case .authorizationRevoked, .needsReselection, .unavailable: .attention
-        case .needsAuthorization, .needsSelection, .off: .inactive
-        }
-    }
-
-    /// Short title for the status (Today row, Protection header).
-    var title: String {
-        switch self {
-        case .active: String(localized: "Protection is on")
-        case .unlocked: String(localized: "Open for now")
-        case .off: String(localized: "Protection is off")
-        case .needsSelection: String(localized: "Choose apps to pause before")
-        case .needsAuthorization: String(localized: "Not set up yet")
-        case .authorizationRevoked: String(localized: "Protection is paused")
-        case .needsReselection: String(localized: "Confirm your apps")
-        case .unavailable: String(localized: "Not available on this device")
-        }
     }
 }
 

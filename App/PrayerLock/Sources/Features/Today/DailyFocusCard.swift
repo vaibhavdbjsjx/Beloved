@@ -270,7 +270,7 @@ struct MantraDetailView: View {
                         .font(.plDisplay)
                         .foregroundStyle(Color.plInk)
                         .fixedSize(horizontal: false, vertical: true)
-                    if model.env.configuration.isDevelopment { ReviewBadge(status: item.review.status) }
+                    if BuildFlags.isDevelopment { ReviewBadge(status: item.review.status) }
                     ForEach(Array(item.segments.enumerated()), id: \.offset) { _, segment in
                         ContentSegmentView(
                             segment: segment,

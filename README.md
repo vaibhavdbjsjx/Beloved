@@ -1,8 +1,9 @@
 # Beloved
 
-An iPhone app that turns the moment you reach for a distracting app into a moment of prayer:
-**Pause → Spiritual moment → Intention → Access.** Multi-faith (Christianity, Islam, Hinduism
-to start), privacy-first, built on Apple's Screen Time APIs.
+A daily companion for prayer and devotion on iPhone: prayers, mantras and duas with their sources,
+scripture, prayer times and Qibla, festival guides, a prayer journal and an AI companion.
+Multi-faith (Christianity, Islam, Hinduism), privacy-first. Version 1.0 contains no Screen Time /
+Family Controls code (see `docs/DECISIONS.md`, D-5.6).
 
 > Public brand: **Beloved** (chosen 2026-10-05; see the conflict report in
 > [docs/19](docs/19-app-store-readiness.md) §2). The folder, Xcode targets and package keep
@@ -16,9 +17,8 @@ answers).**
 
 | Area | State |
 |---|---|
-| Domain logic (faith model, content engine, calendar, habits, protection, monetization, AI pipeline) | Implemented in `Packages/PrayerLockKit`, **145 unit tests passing** |
-| iOS app (onboarding, Today, Moment, Protection, Journey, Settings, dev diagnostics) | Implemented, **compiles** (Debug + Release, 0 warnings); never run on a simulator or device |
-| Protection loop (Phase 2) | Safety rules in a tested `ProtectionEngine` (45 protection tests); iOS adapter + 3 extensions **compile against the iOS 27 SDK**; **not verified on a real iPhone** — see [docs/11](docs/11-device-test-plan.md) |
+| Domain logic (faith model, content engine, calendar, habits, monetization, AI pipeline) | Implemented in `Packages/PrayerLockKit`, **145 unit tests passing** |
+| iOS app (onboarding, Today, Moment, Pray, Scripture, Companion, Journey, Settings) | Implemented, **compiles** (Debug + Release, 0 warnings); never run on a simulator or device |
 | Signing | Identity in `Config/Identity.xcconfig` (placeholders until the owner sets them); archives blocked until then — see [docs/12](docs/12-signing-setup.md) |
 | Content | 26 **draft** items — release builds show none until reviewed and rights-cleared; archives are blocked until every offered faith has content (`python3 Config/release-content-report.py`) |
 | Subscriptions | None in this release (nothing premium exists yet); StoreKit 2 code dormant and tested; no purchase UI shown |
@@ -30,8 +30,7 @@ answers).**
 
 ```
 App/                      SwiftUI app (Sources/App = composition root & state, Sources/Features = screens)
-Extensions/               ShieldConfiguration, ShieldAction, ActivityMonitor
-Packages/PrayerLockKit/   PLCore · PLFaith · PLContent · PLCalendar · PLHabits · PLProtection
+Packages/PrayerLockKit/   PLCore · PLFaith · PLContent · PLCalendar · PLHabits
                           PLMonetization · PLAssistant · PLDesign  (+ Tests)
 UITests/                  XCUITest smoke tests
 Config/                   xcconfig files (copy Secrets.example.xcconfig → Secrets.xcconfig)

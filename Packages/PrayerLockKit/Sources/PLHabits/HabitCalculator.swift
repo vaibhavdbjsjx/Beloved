@@ -24,8 +24,6 @@ public struct HabitSummary: Hashable, Sendable {
     public var daysPracticedLast30: Int
     public var totalCompletedSessions: Int
     public var totalTimeInPrayer: TimeInterval
-    /// Moments that came from a protected-app shield.
-    public var shieldMomentsCompleted: Int
     /// Most common themes, most frequent first (ties alphabetical).
     public var topThemes: [ThemeID]
     public var milestones: [Milestone]
@@ -96,7 +94,6 @@ public struct HabitCalculator: Sendable {
             daysPracticedLast30: daysPracticed(inLast: 30),
             totalCompletedSessions: completed.count,
             totalTimeInPrayer: completed.reduce(0) { $0 + min($1.duration, Self.maximumCountedMoment) },
-            shieldMomentsCompleted: completed.filter { $0.trigger == .shield }.count,
             topThemes: topThemes,
             milestones: milestones
         )

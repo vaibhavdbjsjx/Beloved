@@ -1,10 +1,10 @@
 import Foundation
 import Synchronization
 
-/// Small key-value storage for operational state (settings, flags, shield copy).
+/// Small key-value storage for operational state (settings, flags).
 ///
 /// Do not put sensitive personal data here: the App Group instance is readable by
-/// every extension and is not protected with `.complete` Data Protection.
+/// anything in the App Group and is not protected with `.complete` Data Protection.
 public protocol KeyValueStore: Sendable {
     func data(forKey key: String) -> Data?
     func set(_ data: Data?, forKey key: String)

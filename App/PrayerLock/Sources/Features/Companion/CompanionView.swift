@@ -491,7 +491,7 @@ private struct PrayerCard: View {
                     .font(.plTitleSmall)
                     .foregroundStyle(Color.plInk)
                 Spacer(minLength: 0)
-                if model.env.configuration.isDevelopment { ReviewBadge(status: item.review.status) }
+                if BuildFlags.isDevelopment { ReviewBadge(status: item.review.status) }
             }
             ForEach(Array(item.segments.enumerated()), id: \.offset) { _, segment in
                 ContentSegmentView(

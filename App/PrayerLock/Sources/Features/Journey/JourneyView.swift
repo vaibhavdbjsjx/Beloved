@@ -73,8 +73,6 @@ struct JourneyView: View {
             figure(value: Duration.seconds(summary.totalTimeInPrayer)
                 .formatted(.units(allowed: Self.timeUnits(for: summary.totalTimeInPrayer), width: .narrow)),
                    label: model.profile.faithID == nil ? String(localized: "In stillness") : String(localized: "In prayer"))
-            Rectangle().fill(Color.plLine).frame(width: 1).accessibilityHidden(true)
-            figure(value: "\(summary.shieldMomentsCompleted)", label: String(localized: "Before an app"))
         }
         .fixedSize(horizontal: false, vertical: true)
         .plPaper(padding: PLSpacing.m)
@@ -150,7 +148,7 @@ struct JourneyView: View {
 
     private func recentRow(_ session: PrayerSession, title: String, showsChevron: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PLSpacing.m) {
-            Image(systemName: session.trigger == .shield ? "shield.lefthalf.filled" : "sun.horizon")
+            Image(systemName: "sun.horizon")
                 .font(.callout)
                 .foregroundStyle(Color.plGilt)
                 .frame(width: 24)
@@ -258,7 +256,7 @@ struct RevisitView: View {
                         .foregroundStyle(Color.plInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    if model.env.configuration.isDevelopment {
+                    if BuildFlags.isDevelopment {
                         ReviewBadge(status: item.review.status)
                     }
                 }

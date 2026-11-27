@@ -1,7 +1,6 @@
 import Foundation
 import PLContent
 import PLFaith
-import PLProtection
 
 // UI strings for domain values live in the app (and its String Catalog), not in the
 // domain package — the package stays identifier-only.
@@ -37,29 +36,6 @@ extension ContentLength {
     }
 }
 
-extension UnlockDuration {
-    var title: String {
-        switch self {
-        case let .minutes(minutes):
-            String(localized: "\(minutes) minutes")
-        case .restOfDay:
-            String(localized: "Rest of the day")
-        }
-    }
-
-    /// Honest description of how the unlock is enforced (see UnlockPlanner).
-    var detail: String {
-        switch self {
-        case let .minutes(minutes) where TimeInterval(minutes * 60) < UnlockPlanner.minimumMonitoringInterval:
-            String(localized: "\(minutes) minutes of use. Apps also close again after 15 minutes at most — iOS can't schedule anything shorter.")
-        case .minutes:
-            String(localized: "Apps close again when the time is up.")
-        case .restOfDay:
-            String(localized: "Apps stay open until midnight.")
-        }
-    }
-}
-
 extension ContentLicense {
     var title: String {
         switch self {
@@ -81,24 +57,5 @@ enum Greeting {
         }
         guard let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return base }
         return "\(base), \(name)"
-    }
-}
-
-/// Builds the localized copy the Screen Time extensions display.
-enum ShieldCopyFactory {
-    static func make(for profile: SpiritualProfile) -> ShieldCopy {
-        let prays = profile.faithID != nil
-        return ShieldCopy(
-            title: String(localized: "You chose to protect this app"),
-            titleForApp: String(localized: "You chose to protect \(ShieldCopy.appNameToken)"),
-            subtitle: prays
-                ? String(localized: "Take a moment to pray before opening it.")
-                : String(localized: "Take a moment before opening it."),
-            primaryButton: String(localized: "Begin"),
-            secondaryButton: String(localized: "Not now"),
-            awaitingSubtitle: String(localized: "Open \(AppBrand.displayName) to begin your moment."),
-            notificationTitle: String(localized: "Your moment is ready"),
-            notificationBody: String(localized: "Tap to begin your moment.")
-        )
     }
 }

@@ -7,7 +7,6 @@ import PLCore
 import PLFaith
 import PLHabits
 import PLMonetization
-import PLProtection
 import PLScripture
 import UIKit
 import os
@@ -19,7 +18,6 @@ enum AppTab: Hashable {
     /// The faith's own scripture — named "Bible", "Quran" or "Gita" in the tab bar.
     case scripture
     case companion
-    case protection
     case settings
 }
 
@@ -34,22 +32,12 @@ enum ScriptureRoute: Hashable {
 struct MomentRequest: Identifiable, Equatable {
     let id = UUID()
     let trigger: PrayerSession.Trigger
-    /// Present when the user came from a shield ("Begin" tapped on a protected app).
-    let shieldRequest: ShieldRequest?
 }
 
 struct AppAlert: Identifiable {
     let id = UUID()
     let title: String
     let message: String
-}
-
-/// What happened when a moment was completed.
-struct MomentOutcome: Equatable {
-    /// `nil` when protection wasn't active (nothing needed unlocking).
-    var unlockedUntil: Date?
-    var usageLimit: TimeInterval?
-    var unlockError: String?
 }
 
 /// Root UI state. Thin by design: business rules live in PrayerLockKit; this type
@@ -67,8 +55,6 @@ final class AppModel {
     private(set) var subscriptionState: SubscriptionState = .unknown
     private(set) var habitSummary: HabitSummary?
     private(set) var recentSessions: [PrayerSession] = []
-    private(set) var protectionStatus: ProtectionStatus = .needsAuthorization
-    private(set) var protectionSettings: ProtectionSettings = .default
     /// The faith's colour theme (lapis for Christians and by default, emerald for Muslims,
     /// saffron for Hindus). Changing it rebuilds the main interface in the new colours.
     private(set) var theme: PLTheme = .lapis
@@ -102,36 +88,34 @@ final class AppModel {
         salah = SalahModel(notifications: env.notifications, defaults: env.preferences)
         journal = PrayerJournal(url: env.journalURL)
         plans = ReadingPlanStore(defaults: env.preferences)
+#if DEBUG
         cloud = CloudSync(defaults: env.preferences, isActive: !ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting))
+#else
+        cloud = CloudSync(defaults: env.preferences, isActive: true)
+#endif
         stored = env.profileStore.load()
         currentUser = env.sessionStore.loadSession()?.user
         applyTheme()
         if let checkIn = stored.checkIn, checkIn.date == CivilDate(.now, calendar: env.calendar) {
             todayMood = checkIn.mood
         }
-        env.notifications.onOpenShieldMoment = { [weak self] in
-            self?.presentShieldMoment(fromNotification: true)
-        }
         env.notifications.onOpenDailyVerse = { [weak self] location in
             guard let self, self.isOnboarded, self.activeMoment == nil else { return }
             self.openScripture(location, highlight: self.dailyVerse?.location == location ? self.dailyVerse?.reference : nil)
         }
-        refreshProtectionStatus()
         startCloudSync()
     }
-
-    /// Whether this build includes the pause-before-apps feature.
-    var screenTimeEnabled: Bool { env.configuration.screenTimeEnabled }
 
     var profile: SpiritualProfile { stored.profile }
     var isOnboarded: Bool { stored.onboardingCompleted }
     var accessLevel: AccessLevel { EntitlementResolver.accessLevel(for: subscriptionState, now: .now) }
 
-    /// Premium features are open with a subscription, when this build has no paywall, or under
-    /// UI tests that ask for it (`-PLUnlockPremium`, development builds only).
+    /// Premium features are open with a subscription, or when this build has no paywall.
     var hasPremiumAccess: Bool {
-        accessLevel == .premium || !env.monetization.isPaywallEnabled
-            || (env.configuration.isDevelopment && ProcessInfo.processInfo.arguments.contains("-PLUnlockPremium"))
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(LaunchArgument.unlockPremium) { return true }
+#endif
+        return accessLevel == .premium || !env.monetization.isPaywallEnabled
     }
 
     /// Runs `action` when Premium is open; otherwise shows the paywall, saying why.
@@ -151,20 +135,21 @@ final class AppModel {
         stored.onboardingCompleted = true
         stored.onboardingProgress = nil
         persist()
-        refreshShieldCopy()
         scriptureChanged()
     }
 
+#if DEBUG
     /// Development builds under UI testing only: `-PLPreviewFaith <faith> [-PLPreviewTradition <id>]`.
     func applyPreviewProfileIfRequested() {
         let arguments = ProcessInfo.processInfo.arguments
-        guard env.configuration.isDevelopment, arguments.contains(LaunchArgument.uiTesting),
+        guard arguments.contains(LaunchArgument.uiTesting),
               let index = arguments.firstIndex(of: LaunchArgument.previewFaith), arguments.indices.contains(index + 1) else { return }
         let faith = FaithID(arguments[index + 1])
         let tradition = arguments.firstIndex(of: "-PLPreviewTradition").flatMap { arguments.indices.contains($0 + 1) ? TraditionID(arguments[$0 + 1]) : nil }
         completeOnboarding(with: SpiritualProfile(faithID: faith, traditionID: tradition, displayName: "Vaibhav"))
-        if arguments.contains(LaunchArgument.previewPaywall) { paywallReason = "Review screenshot" }
+        if arguments.contains(LaunchArgument.previewPaywall) { paywallReason = "Premium" }
     }
+#endif
 
     /// Saves unfinished onboarding answers (private container) without completing it.
     func saveOnboardingProgress(_ profile: SpiritualProfile, progress: OnboardingProgress) {
@@ -191,7 +176,6 @@ final class AppModel {
         let previousFaith = stored.profile.faithID
         transform(&stored.profile)
         persist()
-        refreshShieldCopy()
         if stored.profile.faithID != previousFaith { scriptureChanged() }
     }
 
@@ -376,8 +360,7 @@ final class AppModel {
             stored = remote
             env.profileStore.save(remote)
             applyTheme()
-            refreshShieldCopy()
-            if remote.profile.faithID != previousFaith { scriptureChanged() }
+                if remote.profile.faithID != previousFaith { scriptureChanged() }
         }
         if keys.contains(.journal), let data = cloud.newerRemote(.journal),
            let remote = try? JSONDecoder().decode([PrayerRequest].self, from: data) {
@@ -482,37 +465,12 @@ final class AppModel {
 
     func startMoment() {
         guard activeMoment == nil else { return }
-        activeMoment = MomentRequest(trigger: .manual, shieldRequest: nil)
+        activeMoment = MomentRequest(trigger: .manual)
     }
 
-    /// Opens the moment for a shield hand-off (notification tap, or the app opened by
-    /// `openParentalControlsApp` on iOS 26.5+).
-    func presentShieldMoment(fromNotification: Bool) {
-        guard isOnboarded, activeMoment == nil else { return }
-        let request = env.protectionState.takeLatestRequest(at: .now)
-        guard request != nil || fromNotification else { return }
-        activeMoment = MomentRequest(trigger: .shield, shieldRequest: request)
-    }
-
-    /// Records a completed moment and, if protection is active, opens protected apps
-    /// for the user's chosen duration.
-    func completeMoment(_ request: MomentRequest, item: ContentItem?, startedAt: Date) async -> MomentOutcome {
-        var outcome = MomentOutcome()
+    /// Records a completed moment.
+    func completeMoment(_ request: MomentRequest, item: ContentItem?, startedAt: Date) async {
         let sessionID = UUID()
-
-        refreshProtectionStatus()
-        if protectionStatus == .active {
-            do {
-                let grant = try env.protection.grantUnlock(sessionID: sessionID, calendar: env.calendar)
-                outcome.unlockedUntil = grant.expiresAt
-                outcome.usageLimit = grant.usageLimit
-            } catch ProtectionError.notAuthorized {
-                outcome.unlockError = String(localized: "Your moment was saved. Screen Time access is off, so \(AppBrand.displayName) isn't controlling your apps right now.")
-            } catch {
-                log.error("Unlock failed: \(String(describing: error), privacy: .public)")
-                outcome.unlockError = String(localized: "Your moment was saved, but your protected apps couldn't be opened. Please try again.")
-            }
-        }
 
         let session = PrayerSession(
             id: sessionID,
@@ -522,8 +480,7 @@ final class AppModel {
             outcome: .completed,
             contentItemID: item?.id,
             themes: item?.themes ?? [],
-            mood: profile.rememberCheckIns ? todayMood : nil,
-            grantedAccess: outcome.unlockedUntil != nil
+            mood: profile.rememberCheckIns ? todayMood : nil
         )
         do {
             try await env.sessions.append(session)
@@ -532,68 +489,12 @@ final class AppModel {
             log.error("Session not saved: \(String(describing: error), privacy: .public)")
         }
         if let item { markShown(item.id) }
-        refreshProtectionStatus()
         await refreshHabits()
-        return outcome
-    }
-
-    // MARK: - Protection
-
-    func refreshProtectionStatus() {
-        protectionStatus = env.protection.status()
-        protectionSettings = env.protection.settings
-    }
-
-    func refreshShieldCopy() {
-        env.protectionState.save(ShieldCopyFactory.make(for: profile))
-    }
-
-    func requestScreenTimeAuthorization() async {
-        do {
-            try await env.protection.requestAuthorization()
-        } catch {
-            alert = AppAlert(
-                title: String(localized: "Screen Time access wasn't granted"),
-                message: String(localized: "You can try again at any time. \(AppBrand.displayName) needs Screen Time access to place a pause in front of the apps you choose.")
-            )
-        }
-        refreshProtectionStatus()
-    }
-
-    func setProtectionEnabled(_ enabled: Bool) {
-        do {
-            try env.protection.setEnabled(enabled)
-        } catch {
-            alert = AppAlert(
-                title: String(localized: "Protection couldn't be turned on"),
-                message: String(localized: "Allow Screen Time access and choose at least one app first.")
-            )
-        }
-        refreshProtectionStatus()
-    }
-
-    func setUnlockDuration(_ duration: UnlockDuration) {
-        env.protection.setUnlockDuration(duration)
-        refreshProtectionStatus()
     }
 
     // MARK: - Lifecycle
 
-    /// iOS 26.5+ reports expired Screen Time tokens; refresh them or ask for reselection.
-    func handleTokenExpiry() {
-        env.protection.refreshTokens()
-        refreshProtectionStatus()
-    }
-
     func handleBecameActive() async {
-        env.protection.refreshTokens()
-        env.protection.reconcile()
-        refreshProtectionStatus()
-        if isOnboarded { refreshShieldCopy() }
-        env.notifications.clearShieldNotifications()
-        if env.protectionState.hasPendingRequest(at: .now) {
-            presentShieldMoment(fromNotification: false)
-        }
         if let checkIn = stored.checkIn, checkIn.date != today {
             todayMood = nil
         }
@@ -777,8 +678,7 @@ final class AppModel {
 
     // MARK: - Data
 
-    /// Permanently deletes everything the app stored on this device and removes
-    /// all shields and schedules. Screen Time authorization itself is managed by iOS.
+    /// Permanently deletes everything the app stored on this device.
     func deleteAllData() async {
         do {
             try await env.sessions.deleteAll()
@@ -797,7 +697,6 @@ final class AppModel {
                 message: String(localized: "Please try again.")
             )
         }
-        env.protection.resetAll()
         await env.notifications.removeDailyVerses()
         // Everything added since: journal, reading plans, prayer times, festival greetings.
         journal.deleteAll()
@@ -817,6 +716,5 @@ final class AppModel {
         recentSessions = []
         activeMoment = nil
         selectedTab = .today
-        refreshProtectionStatus()
     }
 }

@@ -142,33 +142,3 @@ public extension UIColor {
     }
 }
 #endif
-
-#if canImport(UIKit)
-/// Artwork for the system shield (ShieldConfiguration allows only an icon, text, colours
-/// and two buttons). Drawn with UIKit so the sandboxed extension needs no assets or SwiftUI.
-public enum ShieldArt {
-    /// A mid gilt that keeps ≥ 3:1 (non-text) on both the light and dark shield background.
-    static let mark = UIColor(rgb: 0xA27C2C)
-
-    /// The Beloved dove in gilt, inside a fine circle of light.
-    public static func doveIcon(size: CGSize = CGSize(width: 72, height: 72)) -> UIImage {
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { context in
-            let rect = CGRect(origin: .zero, size: size).insetBy(dx: 1.5, dy: 1.5)
-            let ring = UIBezierPath(ovalIn: rect)
-            ring.lineWidth = 1.5
-            mark.withAlphaComponent(0.55).setStroke()
-            ring.stroke()
-            let doveRect = rect.insetBy(dx: rect.width * 0.14, dy: rect.height * 0.22)
-            let cg = context.cgContext
-            cg.addPath(DoveGeometry.farWingPath(in: doveRect))
-            cg.setFillColor(mark.withAlphaComponent(0.5).cgColor)
-            cg.fillPath()
-            cg.addPath(DoveGeometry.path(in: doveRect))
-            cg.setFillColor(mark.cgColor)
-            cg.fillPath()
-        }
-        return image.withRenderingMode(.alwaysOriginal)
-    }
-}
-#endif

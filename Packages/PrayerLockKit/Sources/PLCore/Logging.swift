@@ -1,20 +1,16 @@
 import Foundation
 import os
 
-/// Log categories shared by the app and its extensions.
+/// Log categories used by the app.
 public enum LogCategory: String, Sendable, CaseIterable {
     case app
     case onboarding
     case content
     case calendar
     case habits
-    case protection
     case monetization
     case assistant
     case storage
-    case shieldConfiguration = "extension.shield-configuration"
-    case shieldAction = "extension.shield-action"
-    case activityMonitor = "extension.activity-monitor"
 }
 
 /// Central logger factory.

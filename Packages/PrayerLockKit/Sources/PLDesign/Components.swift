@@ -434,9 +434,10 @@ public struct ReviewBadge: View {
     public init(status: ReviewInfo.Status) { self.status = status }
 
     public var body: some View {
-        // Hidden when photographing App Store screenshots (development builds only show it).
+#if DEBUG
+        // Hidden when photographing App Store screenshots.
         if status != .approved && !ProcessInfo.processInfo.arguments.contains("-PLStoreScreenshots") {
-            Label(String(localized: "Unreviewed draft", bundle: .module), systemImage: "exclamationmark.triangle")
+            Label { Text(verbatim: "Unreviewed draft") } icon: { Image(systemName: "exclamationmark.triangle") }
                 .font(.plLabel)
                 .foregroundStyle(Color.plCaution)
                 .padding(.horizontal, PLSpacing.xs)
@@ -444,6 +445,9 @@ public struct ReviewBadge: View {
                 .background(Color.plSurface, in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.plCaution.opacity(0.5), lineWidth: 1))
         }
+#else
+        EmptyView()
+#endif
     }
 }
 

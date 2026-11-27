@@ -1,4 +1,4 @@
-// Shared build settings for every target (app, extensions, UI tests).
+// Shared build settings for every target (app, UI tests).
 //
 // Identity (bundle prefix, team) lives in Identity.xcconfig — see docs/12-signing-setup.md.
 // Nothing in xcconfig is secret: these values end up in Info.plist inside the app binary.
@@ -7,8 +7,6 @@
 
 PL_APP_GROUP_ID = group.$(PL_BUNDLE_ID_PREFIX)
 PL_SUBSCRIPTION_GROUP_ID = 22466898
-// Pause-before-apps (Screen Time). NO until Apple approves the Family Controls distribution entitlement.
-PL_SCREEN_TIME_ENABLED = NO
 PL_ASSISTANT_ENDPOINT = https:/$()/beloved-companion.beloved-app.workers.dev
 // Public web pages (App Store "Support URL" / "Privacy Policy URL"). Empty = the in-app
 // links are hidden. "//" starts an xcconfig comment, so write https:/$()/host/path.
@@ -16,7 +14,7 @@ PL_SUPPORT_URL = https:/$()/beloveded.netlify.app/support.html
 PL_PRIVACY_POLICY_URL = https:/$()/beloveded.netlify.app/privacy.html
 
 MARKETING_VERSION = 1.0.0
-CURRENT_PROJECT_VERSION = 1
+CURRENT_PROJECT_VERSION = 4
 
 IPHONEOS_DEPLOYMENT_TARGET = 18.0
 TARGETED_DEVICE_FAMILY = 1

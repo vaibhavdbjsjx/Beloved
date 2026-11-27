@@ -323,3 +323,17 @@ from the verified library on the iPhone, labelled as such. The release gate stil
 build with a companion endpoint until the privacy policy and App Privacy answers cover it.
 Journey moved into Today so the tab bar stays at five (Today, scripture, Companion,
 Protection, Settings).
+
+
+## D-5.6 — Remove Screen Time from the 1.0 binary, site and policies (2026-11-24)
+
+Version 1.0 ships without app blocking, but the project still carried a disabled Screen Time
+feature (flag `PL_SCREEN_TIME_ENABLED = NO`, stub platform, three unused extension targets with the
+`family-controls` entitlement, "shield" hand-off code and strings), and the public website, terms and
+privacy policy still described the pause screen and claimed "no servers / no purchases". Decision:
+delete the dormant code entirely rather than gate it (PLProtection module, the three extensions, the
+flag, Protection/diagnostics views, shield notification route, `grantedAccess`/`shield` session fields),
+and rewrite the website, terms, FAQ, support page and privacy policy to describe exactly what 1.0
+does. The full Screen Time implementation remains at git tag `full-with-screentime` for a later,
+properly declared release. Rule going forward: the binary, App Store text, website and privacy
+policy must describe the same set of features.

@@ -444,7 +444,7 @@ struct ScriptureSourcesView: View {
                         Text(edition.title.resolved(for: model.profile.languages))
                             .font(.plTitleSmall)
                             .foregroundStyle(Color.plInk)
-                        if model.env.configuration.isDevelopment {
+                        if BuildFlags.isDevelopment {
                             ReviewBadge(status: edition.review.status)
                         }
                         Text(edition.attribution)

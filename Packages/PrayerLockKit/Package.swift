@@ -7,12 +7,11 @@
 //   PLContent         → content model, provenance, catalog, validation, selection
 //   PLCalendar        → religious calendar rules and devotional associations
 //   PLHabits          → prayer sessions, streaks, insights
-//   PLProtection      → app-shield domain logic + Screen Time adapters (iOS only)
 //   PLMonetization    → products, subscription state, entitlements, StoreKit 2
 //   PLScripture       → bundled scripture editions, reader policy, daily verse
 //   PLCompanion       → companion chat: verified-text markers, server transport, context
 //   PLAssistant       → AI assistant pipeline (router → context → retrieval → generation → validation)
-//   PLBrand           → brand color tokens (UIKit-only; safe for tiny extensions)
+//   PLBrand           → brand color tokens (UIKit-only)
 //   PLDesign          → SwiftUI design tokens and shared components
 import PackageDescription
 
@@ -26,7 +25,6 @@ let package = Package(
         .library(name: "PLContent", targets: ["PLContent"]),
         .library(name: "PLCalendar", targets: ["PLCalendar"]),
         .library(name: "PLHabits", targets: ["PLHabits"]),
-        .library(name: "PLProtection", targets: ["PLProtection"]),
         .library(name: "PLMonetization", targets: ["PLMonetization"]),
         .library(name: "PLScripture", targets: ["PLScripture"]),
         .library(name: "PLCompanion", targets: ["PLCompanion"]),
@@ -40,7 +38,6 @@ let package = Package(
         .target(name: "PLContent", dependencies: ["PLCore", "PLFaith"], resources: [.process("Resources")]),
         .target(name: "PLCalendar", dependencies: ["PLCore", "PLFaith"], resources: [.process("Resources")]),
         .target(name: "PLHabits", dependencies: ["PLCore", "PLFaith", "PLContent"]),
-        .target(name: "PLProtection", dependencies: ["PLCore"]),
         .target(name: "PLMonetization", dependencies: ["PLCore"], resources: [.process("Resources")]),
         .target(name: "PLScripture", dependencies: ["PLCore", "PLFaith", "PLContent"], resources: [.process("Resources")]),
         .target(name: "PLCompanion", dependencies: ["PLCore", "PLFaith", "PLContent", "PLScripture"]),
@@ -53,7 +50,6 @@ let package = Package(
         .testTarget(name: "PLContentTests", dependencies: ["PLContent", "PLFaith"]),
         .testTarget(name: "PLCalendarTests", dependencies: ["PLCalendar", "PLFaith"]),
         .testTarget(name: "PLHabitsTests", dependencies: ["PLHabits"]),
-        .testTarget(name: "PLProtectionTests", dependencies: ["PLProtection", "PLCore"]),
         .testTarget(name: "PLMonetizationTests", dependencies: ["PLMonetization"]),
         .testTarget(name: "PLAssistantTests", dependencies: ["PLAssistant", "PLContent", "PLFaith"]),
         .testTarget(name: "PLBrandTests", dependencies: ["PLBrand"]),

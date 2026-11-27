@@ -20,7 +20,7 @@ struct DailyVerseCard: View {
                     .plEyebrow()
                     .accessibilityIdentifier("today.verse.reference")
                 Spacer(minLength: 0)
-                if model.env.configuration.isDevelopment, let edition = verse.translationEdition ?? verse.originalEdition {
+                if BuildFlags.isDevelopment, let edition = verse.translationEdition ?? verse.originalEdition {
                     ReviewBadge(status: edition.review.status)
                 }
             }

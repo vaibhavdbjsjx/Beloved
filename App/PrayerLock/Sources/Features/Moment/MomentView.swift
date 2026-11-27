@@ -1,13 +1,10 @@
 import PLContent
 import PLDesign
-import PLProtection
 import SwiftUI
 
 /// The prayer moment: Arrival → (check-in) → Reflection → Intention → Complete.
 ///
-/// Presented full screen from a shield hand-off or from Today. It never pretends to do
-/// more than iOS allows: it cannot switch the user back into the protected app, so it
-/// tells them their apps are open and lets them return themselves.
+/// Presented full screen from Today.
 struct MomentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -31,7 +28,6 @@ struct MomentView: View {
     @State private var selection: ScoredContent?
     @State private var canFinish = false
     @State private var isCompleting = false
-    @State private var outcome: MomentOutcome?
     @State private var chosenIntention: String?
     @State private var completions = 0
 
@@ -89,7 +85,7 @@ struct MomentView: View {
             Spacer(minLength: PLSpacing.xxl)
             ThresholdWindow(width: 172, light: light, presence: .breathing)
             VStack(spacing: PLSpacing.s) {
-                Text(request.trigger == .shield ? "You chose to pause here." as LocalizedStringKey : "Take a breath.")
+                Text("Take a breath.")
                     .font(.plDisplay)
                     .foregroundStyle(Color.plInk)
                     .accessibilityAddTraits(.isHeader)
@@ -158,7 +154,7 @@ struct MomentView: View {
                             .foregroundStyle(Color.plInk)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                        if model.env.configuration.isDevelopment {
+                        if BuildFlags.isDevelopment {
                             ReviewBadge(status: item.review.status)
                         }
                     }
@@ -289,13 +285,13 @@ struct MomentView: View {
         isCompleting = true
         chosenIntention = intention
         Task {
-            outcome = await model.completeMoment(request, item: selection?.item, startedAt: startedAt)
+            await model.completeMoment(request, item: selection?.item, startedAt: startedAt)
             phase = .complete
             completions += 1
         }
     }
 
-    // MARK: - Complete (access)
+    // MARK: - Complete
 
     private var complete: some View {
         VStack(spacing: PLSpacing.l) {
@@ -313,26 +309,6 @@ struct MomentView: View {
                     Text("Go gently: “\(chosenIntention)”")
                         .font(.plQuote)
                         .foregroundStyle(Color.plInk)
-                }
-                if let outcome {
-                    if let until = outcome.unlockedUntil {
-                        Group {
-                            if let limit = outcome.usageLimit {
-                                Text("Your apps are open for \(Int(limit / 60)) minutes of use.")
-                            } else {
-                                Text("Your apps are open until \(until.formatted(date: .omitted, time: .shortened)).")
-                            }
-                        }
-                        .font(.plCallout)
-                        .foregroundStyle(Color.plInk)
-                        Text("You can switch back to your app now.")
-                            .font(.plCaption)
-                            .foregroundStyle(Color.plInkSecondary)
-                    } else if let error = outcome.unlockError {
-                        Text(error)
-                            .font(.plCallout)
-                            .foregroundStyle(Color.plCaution)
-                    }
                 }
             }
             .multilineTextAlignment(.center)

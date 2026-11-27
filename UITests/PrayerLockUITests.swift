@@ -3,10 +3,6 @@ import XCTest
 /// UI smoke tests. They launch with `-PLUITesting`, which gives the app throwaway
 /// storage so tests never touch real user data.
 ///
-/// Note: Screen Time authorization and the FamilyActivityPicker are system UI that
-/// can't be driven reliably in UI tests (and need a real device). These tests cover the
-/// app's own flows; Screen Time flows are covered by the device test plan
-/// (docs/08-testing-strategy.md).
 @MainActor
 final class PrayerLockUITests: XCTestCase {
     /// Waits until the element can actually receive a tap (step transitions animate), then taps.
@@ -127,7 +123,6 @@ final class PrayerLockUITests: XCTestCase {
         tap(app.buttons["onboarding.privacyPolicy"])
         XCTAssertTrue(app.staticTexts["Beloved Privacy Policy"].waitForExistence(timeout: 15))
         tap(app.buttons["Done"])
-        continueTo(app, app.staticTexts["Choose where to pause"])  // → protection
         continueTo(app, app.buttons["onboarding.notificationsLater"]) // → notifications
         tap(app.buttons["onboarding.notificationsLater"])
         tap(app.buttons["onboarding.finish"])
@@ -369,7 +364,6 @@ final class PrayerLockUITests: XCTestCase {
         tap(app.buttons["faith.none"])
         continueTo(app, app.textFields.firstMatch)                 // → personalize
         continueTo(app, app.buttons["onboarding.privacyPolicy"])        // → privacy
-        continueTo(app, app.staticTexts["Choose where to pause"])        // → protection
         continueTo(app, app.buttons["onboarding.notificationsLater"])   // → notifications
         tap(app.buttons["onboarding.notificationsLater"])
         XCTAssertTrue(app.buttons["onboarding.finish"].waitForExistence(timeout: 15), "Setup ends with a summary")

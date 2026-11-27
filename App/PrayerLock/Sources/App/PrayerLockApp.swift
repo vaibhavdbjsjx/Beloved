@@ -55,13 +55,15 @@ enum Bootstrap {
     static func make() -> Bootstrap {
         do {
             let model = AppModel(env: try AppEnvironment.live())
+            #if DEBUG
             model.applyPreviewProfileIfRequested()
+#endif
             return .ready(model)
         } catch {
             let detail = String(describing: error)
             Log.logger(.app).fault("Launch failed: \(detail, privacy: .public)")
             // Internal error text is for developers only, never shown in release builds.
-            return .failed(AppConfiguration.fromBundle().isDevelopment ? detail : nil)
+            return .failed(BuildFlags.isDevelopment ? detail : nil)
         }
     }
 }

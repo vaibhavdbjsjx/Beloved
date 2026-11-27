@@ -171,8 +171,8 @@ final class ScriptureUITests: XCTestCase {
         return app
     }
 
-    /// From a chosen faith through tradition/focus (optional), personalize, privacy,
-    /// protection and notifications to Today.
+    /// From a chosen faith through tradition/focus (optional), personalize, privacy
+    /// and notifications to Today.
     private func finishOnboarding(_ app: XCUIApplication) {
         for _ in 0..<4 where !app.textFields.firstMatch.exists {
             tap(app.buttons["onboarding.continue"])
@@ -180,8 +180,6 @@ final class ScriptureUITests: XCTestCase {
         }
         tap(app.buttons["onboarding.continue"])
         XCTAssertTrue(app.buttons["onboarding.privacyPolicy"].waitForExistence(timeout: 15))
-        tap(app.buttons["onboarding.continue"])
-        XCTAssertTrue(app.staticTexts["Choose where to pause"].waitForExistence(timeout: 15))
         tap(app.buttons["onboarding.continue"])
         tap(app.buttons["onboarding.notificationsLater"])
         tap(app.buttons["onboarding.finish"])
